@@ -23,8 +23,7 @@ Select checks appropriate to the changed boundary:
 ```sh
 npm --prefix frontend run typecheck
 npm --prefix frontend test
-node --check cloud/src/index.mjs
-python -m unittest tests.test_cloud_worker tests.test_separate_workflows
+python -m unittest tests.test_local_server tests.test_cloud_worker tests.test_separate_workflows
 ```
 
 The whole Python suite:
@@ -33,8 +32,7 @@ The whole Python suite:
 python -m unittest discover -s tests -t .
 ```
 
-`npm --prefix cloud test` rebuilds the customer frontend and the redaction editor and then tests
-the Worker. It does not deploy. Use existing lockfiles and separate Python
+`npm --prefix frontend test` tests the website and the review editor. Use existing lockfiles and separate Python
 environments. BabelDOC-specific tests need the pinned BabelDOC environment;
 metric tests need evaluation dependencies. Native Office tests need a configured
 renderer. Tests whose dependency or saved data is missing skip with the reason; report exclusions

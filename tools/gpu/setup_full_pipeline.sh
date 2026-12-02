@@ -2,7 +2,12 @@
 # Run on the existing pod. Keep models and processing services private.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-command -v uv >/dev/null || { echo 'Install uv on this pod first.'; exit 1; }
+# uv (Python package installer): installed here when the server has none.
+if ! command -v uv >/dev/null; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+command -v uv >/dev/null || { echo 'uv could not be installed (https://docs.astral.sh/uv/).'; exit 1; }
 nvidia-smi
 if ! command -v soffice >/dev/null; then
   apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update

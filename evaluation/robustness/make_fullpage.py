@@ -17,7 +17,8 @@ The sentences are the same twelve statements in each language, written for this 
 translated), so a translation into English can be checked for meaning (KEYS). Codes, dates, amounts,
 emails and phone numbers are random per seed. manifest.json lists every file, its language, page
 count and the sentences it contains. `--set heldout` uses other seeds: measure on it, never fix
-against its individual files. `--set competition` is a third, separate set for demos.
+against its individual files. `--set competition` is a third, separate set for demos. `--set final` and `final2` are
+fresh sets made for the handover evaluation (December 2026), never looked at before it.
 """
 import argparse
 import io
@@ -425,8 +426,14 @@ def picture(rng, lang, folder):
 def print_pdf(edge, html_path, pdf_path):
     for _ in range(4):
         pdf_path.unlink(missing_ok=True)
-        subprocess.run([edge, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--allow-file-access-from-files',
-                        f'--print-to-pdf={pdf_path}', html_path.as_uri()], timeout=180, capture_output=True)
+        try:
+            # Its own profile each time: a headless browser sometimes hangs on a shared one.
+            with tempfile.TemporaryDirectory(prefix='edge-print-', ignore_cleanup_errors=True) as profile:
+                subprocess.run([edge, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
+                                '--allow-file-access-from-files', f'--user-data-dir={profile}',
+                                f'--print-to-pdf={pdf_path}', html_path.as_uri()], timeout=180, capture_output=True)
+        except (subprocess.TimeoutExpired, OSError):
+            continue  # a hung print: try again
         for _ in range(30):
             if pdf_path.exists() and pdf_path.stat().st_size > 0:
                 return
@@ -465,14 +472,15 @@ def scanned(src_path, out_path, rng):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out')
-    parser.add_argument('--set', choices=['dev', 'dev2', 'dev3', 'heldout', 'competition'], default='dev')
+    parser.add_argument('--set', choices=['dev', 'dev2', 'dev3', 'heldout', 'competition', 'final', 'final2'], default='dev')
     parser.add_argument('--langs', default=','.join(LANGS))
     parser.add_argument('--edge', default=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
     args = parser.parse_args()
     # Absolute: the browser resolves a relative --print-to-pdf path against its own folder.
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    seed = {'dev': 20261121, 'dev2': 20261124, 'dev3': 20261125, 'heldout': 99117, 'competition': 20261204}[args.set]  # dev2, dev3: more development scans
+    seed = {'dev': 20261121, 'dev2': 20261124, 'dev3': 20261125, 'heldout': 99117, 'competition': 20261204,
+            'final': 20261203, 'final2': 20261213}[args.set]  # dev2, dev3: more development scans; final, final2: the handover evaluation
     manifest = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

@@ -8,10 +8,17 @@
   used only when an operator lists it in `TRANSFORMX_OPENAI_COMPATIBLE`; it must use HTTPS unless
   `TRANSFORMX_ALLOW_HTTP_REMOTE=1` is set for a trusted internal network. Document text then leaves
   the machine for that server, so it must be one the organization trusts with the documents.
-- **Site worker.** The hosted website stores uploads and results in the user's private storage; the
-  worker downloads the input, processes it on the GPU server and uploads the result. The website
-  itself never runs the engine. Local job folders are deleted after 72 hours by default, and the
-  worker takes no jobs while its disk has less than 5 GB free.
+- **Website.** The website, its job queue and the engine run on the same GPU server
+  (`tools/service/local_server.py`). Uploads and results are kept in `runs/local/` on that server,
+  one folder per job, and are **not deleted automatically**: an administrator removes old job
+  folders by hand (see [operations](OPERATIONS.md#backups-and-disk-space)). Nothing is sent to an
+  outside service.
+- **Who can open it.** By default the website listens on `127.0.0.1` only and is reached through an
+  SSH tunnel. With a password or PIN (`python3 tools/service/site_access.py set`), everyone signs in
+  first; the password is stored only as a salted scrypt hash, sessions are HttpOnly SameSite=Strict
+  cookies, and an address waits after 5 wrong tries. There are no separate user accounts: everyone
+  who signs in sees every job. The site speaks plain HTTP: on any network that is not fully trusted,
+  put an HTTPS reverse proxy (nginx, Caddy or the company's own) in front of it.
 - **Translation model choice.** When the GPU server offers a model on another machine (for example
   an OpenAI API), users see a notice before choosing it, and only that job's text goes there.
 - **Engine service.** Listens on `127.0.0.1` unless told otherwise. With an API key it refuses
@@ -40,8 +47,8 @@ masked output as a draft that a person checks before it is shared.
 
 - **Review needed.** Every result is a draft with warnings and a review list, not an approved
   translation.
-- **Speed.** About 12.6 s per page on an L40S for first-time translations of short documents and
-  6.3 s per page for a 50-page manual; the 3–5 s target is not reached yet.
+- **Speed.** On an L40S, about 8 s per page for short documents and 4.9 s per page for a 250-page
+  PDF (translation, November 2026). Two jobs run at a time; the rest wait in the queue.
 - **OCR languages.** Scanned pages are read in all eleven languages; Bengali and Hindi lines are
   confirmed by a second recognition model. Sideways scanned pages are not turned upright yet
   (that needs PaddleOCR's page-orientation model, which is not installed).
@@ -71,10 +78,8 @@ masked output as a draft that a person checks before it is shared.
   do, or right-to-left text stored in drawing order) are read again with a second reader and checked
   before use (recorded in the run's `unmapped-text.json`). A paragraph that cannot be read either
   way is still translated from the wrong text; scans in these scripts are not read.
-- **Page limit.** The website accepts PDFs of up to 200 pages and 50 MB; split longer documents.
-  The result is also limited to 50 MB. Scanned backgrounds are stored as JPEG and fonts are
-  subset to keep large outputs under that limit; a 200-page output had not yet been re-measured
-  with these changes when this was written.
+- **Size limit.** The website accepts files of up to 100 MB and 1,000 pages (`TRANSFORMX_SERVICE_MAX_MB`,
+  `TRANSFORMX_MAX_PAGES`). The longest documents tested are a 250-page PDF and a 302-page manual.
 - **Glossaries.** A forced term can produce awkward compound words (German).
-- **Hosting.** The website depends on Cloudflare and Supabase; internal deployments should use the
-  engine service instead and provide their own sign-in and storage.
+- **Accounts.** One shared password or PIN, no per-person accounts or permissions; everyone who
+  signs in sees and can download every job.

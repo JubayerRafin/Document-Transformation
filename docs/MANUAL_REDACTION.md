@@ -32,9 +32,8 @@ Combined jobs are reviewed after translation, on the final delivered PDF.
 
 ## API and data lifecycle
 
-No schema migration or new Supabase secret is required. Private non-runnable
-`tx_jobs` rows (`status=uploading`, `stage=manual_review`) store the draft in their
-options. `manual_redaction` is a separate operation and is deliberately rejected
+The website's server (`tools/service/local_server.py`) keeps each draft as a job folder that does
+not run (`status=uploading`, `stage=manual_review`), with the draft in its options. `manual_redaction` is a separate operation and is deliberately rejected
 by the existing multipart transformation-upload endpoint.
 
 | Route | Contract |
@@ -90,7 +89,7 @@ Drafts are small database records. Applying changes duplicates the input PDF
 in private Storage and saves a new output, consuming storage quota. Existing
 retention limits still apply. PDF limit: 50 MB and 200 pages; maximum 500 areas.
 
-## Validation and deployment
+## Validation
 
 Run from the repository root in a normal PowerShell terminal:
 
@@ -98,34 +97,21 @@ Run from the repository root in a normal PowerShell terminal:
 .\tools\service\test_manual_redaction.ps1
 ```
 
-This runs Python engine/PII/worker regressions, frontend type checking and unit
-tests, a fresh production frontend build, the editor and pdf.js copy, and all cloud tests.
-DOM interaction tests stub PDF.js rendering; they are not browser-render evidence.
-Python tests independently exercise real native/scanned PDFs, forms, rotations,
-crop boxes, preserved unrelated pixels, version mismatch and the worker process.
+This runs the Python engine, PII, website-server and job-runner regressions, the website's type
+check and unit tests, and the review editor tests (`frontend/test/review-editor.test.mjs`). DOM
+interaction tests stub PDF.js rendering; they are not browser-render evidence. Python tests
+independently exercise real native/scanned PDFs, forms, rotations, crop boxes, preserved unrelated
+pixels and version mismatch.
 
-For an isolated browser smoke test after a successful build:
+For a browser check without a GPU, build the website and start it with the test engine:
 
 ```powershell
-node cloud/test/manual-redaction-fixture.mjs
+npm --prefix frontend run build
+python tools/service/local_server.py --fake-engine --port 8199
 ```
 
-Open the localhost URL printed by this synthetic-only server. Draw on page 1,
-switch pages, mark the rotated/cropped page and scanned page, save/reload, adjust
-zoom, undo/redo, finalize and inspect the downloaded PDF. Check phone width and
-keyboard controls. The fixture binds only localhost, uses synthetic documents,
-invokes the real redaction implementation and never loads production credentials.
-Stop it with Ctrl+C. Its output is under `output/manual-redaction-checks/browser/`.
-
-Before deploying, complete real browser rendering/selection/download checks and
-all normal tests. An expired Wrangler login must be refreshed in the user's
-normal terminal. Do not deploy stale `frontend/out` files after a failed export.
-Then deploy with `npm run deploy` from `cloud/` (the predeploy hook rechecks).
-Update the private worker's code while idle and restart it with its existing
-configuration, preserving model/settings files. Wait for `manual_redaction` in
-reported capabilities. Test a synthetic live draft, save/reload and final PDF
-before using real documents. Never stop an actively processing worker.
-
-Rollback: restore the previous frontend/API and worker code together. Existing
-originals and results are retained. Draft and queued manual jobs are not deleted;
-old workers cannot claim them. Restore updated code to resume the workflow.
+Open http://localhost:8199/workspace, run a PII job on a synthetic document, open the result and
+draw on page 1, switch pages, save and reload, adjust zoom, undo and redo, finalize and inspect the
+downloaded PDF. Check phone width and keyboard controls. The test engine returns a copy of the
+input, so the real redaction is checked on the GPU server: after an update, run one synthetic
+manual redaction there before using real documents.

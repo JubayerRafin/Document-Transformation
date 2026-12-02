@@ -11,7 +11,7 @@ mkdirSync(target, { recursive: true });
 for (const name of ["pdf.mjs", "pdf.worker.mjs"]) cpSync(join(source, "build", name), join(target, name));
 for (const name of ["cmaps", "standard_fonts", "wasm", "iccs"]) cpSync(join(source, name), join(target, name), { recursive: true });
 cpSync(join(source, "LICENSE"), join(target, "LICENSE"));
-const editor = join(root, "..", "cloud", "ui");
+const editor = join(root, "review");
 for (const name of ["redaction-review.html", "redaction-review.css", "redaction-review.mjs"])
   cpSync(join(editor, name), join(root, "public", name));
 console.log("pdf.js and the review editor copied to public/");

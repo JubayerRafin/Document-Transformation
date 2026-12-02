@@ -325,10 +325,72 @@ class LocalServerTests(unittest.TestCase):
         self.assertIn(b'product', self.client.get('/').content)
         self.assertIn(b'workspace', self.client.get('/workspace').content)
         self.assertEqual(self.client.get('/../secret').status_code, 404)
-        guarded = TestClient(self.server.create_app(self.store, self.engine, self.client.app and Path(self.store.root).parent / 'site', 'pw'))
-        self.assertEqual(guarded.get('/v1/me').status_code, 401)
-        self.assertEqual(guarded.get('/v1/me', auth=('any', 'pw')).status_code, 200)
+        guarded = TestClient(self.server.create_app(self.store, self.engine, self.client.app and Path(self.store.root).parent / 'site', 'pw1234'))
+        self.assertEqual(guarded.get('/v1/me').json()['error'], 'SIGN_IN_REQUIRED')
+        self.assertNotIn('www-authenticate', guarded.get('/v1/me').headers)  # no browser pop-up: the page asks
+        self.assertIn(b'workspace', guarded.get('/workspace').content)       # the page itself loads
+        self.assertEqual(guarded.get('/v1/me', auth=('any', 'pw1234')).status_code, 200)
         self.assertEqual(guarded.get('/v1/me', auth=('any', 'wrong')).status_code, 401)
+
+    def guarded_client(self, **kwargs):
+        site_access = self.server.site_access
+        file = Path(self.store.root).parent / 'password-file'
+        access = site_access.Access(password='', file=file, **kwargs)
+        app = self.server.create_app(self.store, self.engine, Path(self.store.root).parent / 'site', access=access)
+        return TestClient(app), access, file
+
+    def test_sign_in_with_a_pin_session_cookie_and_sign_out(self):
+        site_access = self.server.site_access
+        client, access, file = self.guarded_client()
+        self.assertFalse(client.get('/v1/me').json()['sign_in'])   # no password set: open, as before
+        site_access.write_password(file, '482913')
+        self.assertNotIn('482913', file.read_text())                # only a hash is stored
+        self.assertEqual(client.get('/v1/jobs').json()['error'], 'SIGN_IN_REQUIRED')
+        self.assertEqual(client.post('/v1/session', json={'password': '000000'}).json()['error'], 'INVALID_LOGIN')
+        signed = client.post('/v1/session', json={'password': '482913'})
+        self.assertEqual(signed.status_code, 200)
+        cookie = signed.headers['set-cookie'].lower()
+        self.assertIn('httponly', cookie)
+        self.assertIn('samesite=strict', cookie)
+        me = client.get('/v1/me').json()
+        self.assertTrue(me['sign_in'])
+        self.assertEqual(client.get('/v1/jobs').status_code, 200)
+        # A change made with the cookie needs the page's CSRF token as well.
+        self.assertEqual(client.put('/v1/glossary', json={}).json()['error'], 'CSRF_INVALID')
+        self.assertEqual(client.delete('/v1/session', headers={'X-CSRF-Token': me['csrf']}).status_code, 200)
+        self.assertEqual(client.get('/v1/jobs').json()['error'], 'SIGN_IN_REQUIRED')
+
+    def test_changing_the_password_signs_everyone_out(self):
+        site_access = self.server.site_access
+        client, access, file = self.guarded_client()
+        site_access.write_password(file, 'first-pass')
+        client.post('/v1/session', json={'password': 'first-pass'})
+        self.assertEqual(client.get('/v1/jobs').status_code, 200)
+        site_access.write_password(file, 'second-pass')
+        self.assertEqual(client.get('/v1/jobs').json()['error'], 'SIGN_IN_REQUIRED')
+
+    def test_wrong_tries_make_the_address_wait(self):
+        site_access = self.server.site_access
+        client, access, file = self.guarded_client()
+        site_access.write_password(file, '482913')
+        for _ in range(site_access.FREE_TRIES):
+            self.assertEqual(client.post('/v1/session', json={'password': '111111'}).status_code, 401)
+        waiting = client.post('/v1/session', json={'password': '482913'})   # even the right one waits now
+        self.assertEqual(waiting.status_code, 429)
+        self.assertEqual(waiting.json()['error'], 'TOO_MANY_ATTEMPTS')
+        self.assertGreater(int(waiting.headers['retry-after']), 0)
+        access.failures.clear()
+        self.assertEqual(client.post('/v1/session', json={'password': '482913'}).status_code, 200)
+
+    def test_sessions_expire(self):
+        site_access = self.server.site_access
+        client, access, file = self.guarded_client(session_hours=0)
+        site_access.write_password(file, '482913')
+        client.post('/v1/session', json={'password': '482913'})
+        token = next(iter(access.sessions))
+        expires, fingerprint, csrf = access.sessions[token]
+        access.sessions[token] = (time.time() - 1, fingerprint, csrf)
+        self.assertEqual(client.get('/v1/jobs').json()['error'], 'SIGN_IN_REQUIRED')
 
 
 if __name__ == '__main__':

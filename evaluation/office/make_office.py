@@ -1,6 +1,6 @@
 """Word and PowerPoint evaluation documents: translation (11 languages) and PII (5 languages).
 
-    python -m evaluation.office.make_office OUT --set dev|heldout
+    python -m evaluation.office.make_office OUT --set dev|heldout|final|final2
 
 Translation documents use the corpus statements (evaluation/robustness/make_fullpage.SENTENCES,
 written in all eleven languages), so every translated statement has a reference. Each language gets:
@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 from evaluation.robustness.make_fullpage import HEADINGS, ITEMS, LABELS, LANGS, SENTENCES, TABLE
 from evaluation.pii import generate as pii
 
-SEEDS = {'dev': 20261124, 'heldout': 20261125}
+SEEDS = {'dev': 20261124, 'heldout': 20261125, 'final': 20261203, 'final2': 20261213}  # final*: handover evaluation
 LATIN = {'en', 'fr', 'de', 'es', 'pt'}
 COMPANIES = ['Northwind Logistics', 'Halcyon Biotech', 'Bluepeak Energy', 'Orchid Retail Group', 'Atlas Engineering']
 FONT_DIRS = [Path('C:/Windows/Fonts'), Path('/usr/share/fonts/truetype/dejavu')]

@@ -1,7 +1,8 @@
 import type { Glossary, GlossaryEntry, GlossarySummary } from "./glossary";
 export type Operation = "translation" | "pii" | "combined";
 export type Role = "customer" | "mentor" | "admin" | "viewer";
-export type Account = { name: string; role: Role; csrf: string };
+/** sign_in: this server asks for its password or PIN, and the person has signed in. */
+export type Account = { name: string; role: Role; csrf: string; sign_in?: boolean };
 export type Artifact = {
   id: string;
   kind: string;
@@ -225,10 +226,12 @@ export const PII_CATEGORIES = [
 ] as const;
 
 const MESSAGES: Record<string, string> = {
-  INVALID_LOGIN: "That email and password didn’t match. Please try again.",
+  INVALID_LOGIN: "That password or PIN is not right. Please try again.",
+  TOO_MANY_ATTEMPTS:
+    "Too many wrong tries. Wait a few minutes, then try again.",
   ACCOUNT_NOT_INVITED:
     "Your account needs an invitation. Contact your workspace administrator.",
-  SIGN_IN_REQUIRED: "Your session has expired. Sign in again to continue.",
+  SIGN_IN_REQUIRED: "Your session has ended. Sign in again to continue.",
   SELECT_GPU_WORKER: "Choose a processing server before submitting.",
   INVALID_PII_STYLE: "Choose how removed text should look.",
   INVALID_PII_KEEP:
@@ -246,7 +249,7 @@ const MESSAGES: Record<string, string> = {
   MANUAL_REDACTION_PDF_ONLY:
     "Areas can be drawn on PDF results only. Open this Word or PowerPoint result in Office to change it.",
   CSRF_INVALID:
-    "Your session needs refreshing. Reload this page and sign in again.",
+    "Your session has ended. Reload this page and sign in again.",
   ONLY_QUEUED_CANCELLATION_SUPPORTED:
     "This job has already started or finished. Only queued jobs can be cancelled.",
   WORKER_BUSY_STOP_PROCESSING_FIRST:
@@ -306,11 +309,11 @@ export class ApiClient {
     this.csrf = user.csrf;
     return user;
   }
-  async login(email: string, password: string) {
+  async login(password: string) {
     const user = await this.request<Account>("/v1/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: email, password }),
+      body: JSON.stringify({ password }),
     });
     this.csrf = user.csrf;
     return user;

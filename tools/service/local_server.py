@@ -8,8 +8,8 @@ API, database, sign-in or server registration. Open it through an SSH tunnel:
 The API answers the same /v1 requests the website already makes. Jobs run one at a time with the
 site worker's own job runner (tools/service/cloud_worker.py), so the engine path is unchanged.
 Everything is stored under --root (default runs/local): one folder per job with the source, the
-result, job.json and the engine's files. Set TRANSFORMX_PASSWORD to ask every visitor for a
-password (HTTP basic sign-in; any user name), for example before opening a public address.
+result, job.json and the engine's files. A password or PIN (tools/service/site_access.py) makes every
+visitor sign in first, for example before opening the site on the company network.
 """
 import argparse
 import base64
@@ -30,6 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]  # the site worker's runner, and the project's packages
 import cloud_worker as runner  # noqa: E402  (the site worker's job runner, reused as it is)
+import site_access  # noqa: E402  (the website's password or PIN)
 
 PROJECT = runner.PROJECT
 # Largest upload and longest document accepted (the website reads them from /v1/workers).
@@ -82,7 +83,7 @@ def default_profile():
 
 
 def check_options(raw):
-    """The website's job options, checked like the hosted API did (cloud/src/index.mjs options())."""
+    """The website's job options, checked as the earlier hosted API did."""
     if not isinstance(raw, dict):
         raise Fault('INVALID_OPTIONS')
     if set(raw) - OPTION_KEYS:
@@ -151,7 +152,7 @@ def result_name(filename, operation):
 
 
 def redaction_regions(value, allow_empty=True):
-    """Boxes drawn in the review editor, as page fractions (cloud/src/manual-redaction.mjs regions())."""
+    """Boxes drawn in the review editor, as page fractions."""
     if not isinstance(value, list) or len(value) > 500 or (not allow_empty and not value):
         raise Fault('INVALID_REDACTION_REGIONS')
     out = []
@@ -531,48 +532,95 @@ class Engine:
                         'review_items': [], 'redaction_map': []}
 
 
-def create_app(store, engine, site_dir, password=''):
+def create_app(store, engine, site_dir, password='', access=None):
+    """access: site_access.Access (who may sign in). Without it, `password` alone (tests)."""
     from fastapi import FastAPI, Request
     from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
     app = FastAPI(title='TransformX', docs_url=None, redoc_url=None, openapi_url=None)
     site = Path(site_dir).resolve()
+    if access is None:
+        access = site_access.Access(password=password, file=Path(store.root) / 'site-password')
 
     @app.exception_handler(Fault)
     async def fault(_request, exc):
         return JSONResponse({'error': exc.code}, status_code=exc.status, headers={'Cache-Control': 'no-store'})
 
+    def address(request):
+        return request.client.host if request.client else 'unknown'
+
+    def refused(code, status, wait=0):
+        headers = {'Cache-Control': 'no-store'}
+        if wait:
+            headers['Retry-After'] = str(wait)
+        return JSONResponse({'error': code, **({'retry_after': wait} if wait else {})}, status_code=status,
+                            headers=headers)
+
     @app.middleware('http')
     async def guard(request, call_next):
-        if password:
-            header = request.headers.get('authorization', '')
-            given = ''
-            if header.startswith('Basic '):
+        # The pages and their scripts hold no documents: they load without signing in, so the sign-in
+        # form can show. Every /v1 request needs a session (or the password by HTTP basic, for scripts).
+        path = request.url.path
+        request.state.csrf = None
+        if path.startswith('/v1/') and access.enabled() and not (path == '/v1/session' and request.method == 'POST'):
+            csrf = access.session(request.cookies.get(site_access.COOKIE))
+            if csrf is None:
+                header = request.headers.get('authorization', '')
+                if not header.startswith('Basic '):
+                    return refused('SIGN_IN_REQUIRED', 401)
                 try:
                     given = base64.b64decode(header[6:]).decode('utf8').partition(':')[2]
                 except ValueError:
                     given = ''
-            if not hmac.compare_digest(given.encode(), password.encode()):
-                return Response('Password required.', status_code=401,
-                                headers={'WWW-Authenticate': 'Basic realm="TransformX", charset="UTF-8"'})
+                try:
+                    if not access.check(address(request), given):
+                        return refused('INVALID_LOGIN', 401)
+                except site_access.SignInRefused as e:
+                    return refused(e.code, e.status, e.wait)
+            elif request.method not in ('GET', 'HEAD') and not hmac.compare_digest(
+                    request.headers.get('x-csrf-token', ''), csrf):
+                return refused('CSRF_INVALID', 403)
+            request.state.csrf = csrf
         response = await call_next(request)
-        if request.url.path.startswith('/v1/'):
+        if path.startswith('/v1/'):
             response.headers['Cache-Control'] = 'no-store'
         return response
 
-    account = {'name': 'This server', 'role': 'admin', 'csrf': 'local'}
+    def account(request):
+        signed_in = access.enabled()
+        return {'name': 'This server', 'role': 'admin', 'csrf': request.state.csrf or 'local',
+                'sign_in': signed_in}
 
     @app.get('/v1/me')
-    def me():
-        return account
+    def me(request: Request):
+        return account(request)
 
     @app.post('/v1/session')
-    def sign_in():
-        return account
+    async def sign_in(request: Request):
+        if not access.enabled():
+            return account(request)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = {}
+        given = body.get('password') if isinstance(body, dict) else None
+        try:
+            token, csrf = access.sign_in(address(request), given if isinstance(given, str) else '')
+        except site_access.SignInRefused as e:
+            return refused(e.code, e.status, e.wait)
+        request.state.csrf = csrf
+        response = JSONResponse(account(request), headers={'Cache-Control': 'no-store'})
+        secure = request.url.scheme == 'https' or request.headers.get('x-forwarded-proto') == 'https'
+        response.set_cookie(site_access.COOKIE, token, max_age=access.session_seconds, httponly=True,
+                            samesite='strict', secure=secure, path='/')
+        return response
 
     @app.delete('/v1/session')
-    def sign_out():
-        return {}
+    def sign_out(request: Request):
+        access.sign_out(request.cookies.get(site_access.COOKIE))
+        response = JSONResponse({})
+        response.delete_cookie(site_access.COOKIE, path='/')
+        return response
 
     @app.get('/v1/workers')
     def workers():
@@ -724,7 +772,7 @@ def create_app(store, engine, site_dir, password=''):
         return {'url': f'/v1/jobs/{job_id}/artifacts/{artifact_id}/content'}
 
     # The review editor (redaction-review.html): a draft of boxes over a finished result, saved as it
-    # is edited and then run as a manual_redaction job (cloud/src/manual-redaction.mjs).
+    # is edited and then run as a manual_redaction job.
     def describe(d):
         o = d['options']
         return {'job_id': d['id'], 'status': d['status'], 'revision': d['revision'], 'regions': o['regions'],
@@ -948,10 +996,10 @@ def main():
     args = p.parse_args()
     if not (Path(args.site) / 'workspace.html').is_file():
         sys.exit(f'Website not built: {args.site}/workspace.html is missing (npm --prefix frontend run build).')
-    password = os.environ.get('TRANSFORMX_PASSWORD', '')
-    if args.host not in ('127.0.0.1', 'localhost', '::1') and not password:
-        print('Warning: listening on', args.host, 'without TRANSFORMX_PASSWORD; anyone who can reach this '
-              'address can use the server.', flush=True)
+    access = site_access.Access()
+    if args.host not in ('127.0.0.1', 'localhost', '::1') and not access.enabled():
+        print('Warning: listening on', args.host, 'without a password (python3 tools/service/site_access.py '
+              'set); anyone who can reach this address can use the server.', flush=True)
     store = Store(args.root)
     cfg = {'engine_profile': {}}
     if not args.fake_engine:
@@ -965,7 +1013,7 @@ def main():
         runner.run_limit(profile)
         cfg = {'engine_profile': profile}
     engine = Engine(store, cfg, fake=args.fake_engine)
-    app = create_app(store, engine, args.site, password)
+    app = create_app(store, engine, args.site, access=access)
     import uvicorn
     with contextlib.ExitStack() as stack:
         if not args.fake_engine:
