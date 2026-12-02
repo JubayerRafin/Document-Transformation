@@ -11,6 +11,10 @@ nvidia-smi >/dev/null 2>&1 || {
 }
 
 mkdir -p /workspace/models /workspace/jobs /workspace/transformx-cache/ocr /workspace/transformx-full-jobs
+# The settings file lives in the volume (TRANSFORMX_SETTINGS); the first start puts the commented
+# example there to edit (every line is optional, so as it is it changes nothing).
+settings="${TRANSFORMX_SETTINGS:-/workspace/transformx.toml}"
+[ -f "$settings" ] || cp configs/transformx.example.toml "$settings"
 # The scripts expect the environments in /workspace; they stay in the image and are linked here.
 for env in paddle-env transformx-engine transformx-babeldoc vllm-env; do
   target="/workspace/$env"
