@@ -10,6 +10,15 @@ import numpy as np
 import pymupdf
 
 
+def visible(page,bbox,dpi=150):
+    """True when bbox, cut to the page, is at least one pixel wide and high at dpi."""
+    try:
+        box=pymupdf.Rect(bbox)&page.rect
+    except Exception:  # no usable box (PyMuPDF asserts on None)
+        return False
+    return not box.is_empty and box.width*dpi/72>=1 and box.height*dpi/72>=1
+
+
 def enrich_figures(source,ir,folder):
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
     provenance=ir.setdefault('settings',{}).setdefault('extraction_evidence',{}).setdefault('spatial_figures',{'pages':[]})
@@ -64,6 +73,11 @@ def enrich_figures(source,ir,folder):
             # pass; retain native embedded-image occurrences as source evidence.
             unit['regions']=[r for r in unit['regions'] if not (r['kind']=='figure' and
                 r.get('metadata',{}).get('method')=='deep-doc-stage1-render-mask')]
+            # A picture can be placed with no visible size: a Microsoft Learn certificate printed to PDF
+            # holds one 0.0001 pt wide at the page edge. Cropping it gave a 0-pixel image and MuPDF's
+            # "Invalid bandwriter header dimensions" failed the whole job (2026-12-03). Figures less
+            # than a pixel wide or high at 150 dpi, inside the page, show nothing and are left out.
+            unit['regions']=[r for r in unit['regions'] if r['kind']!='figure' or visible(page,r['bbox'])]
             for index,region in enumerate(unit['regions']):
                 if region['kind']!='figure': continue
                 box=pymupdf.Rect(region['bbox'])
