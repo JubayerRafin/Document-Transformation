@@ -35,7 +35,10 @@ def fetch(url):
         request = urllib.request.Request(url, headers=AGENT)
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
-                return response.read().decode('utf-8')
+                # One line per sentence: a downloaded "\r\n" written again on Windows became "\r\r\n",
+                # an empty line after each sentence, which paired every sentence with the wrong English
+                # reference (found and corrected, 2026-12-03).
+                return response.read().decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
         except urllib.error.HTTPError as e:
             if e.code != 429:
                 raise
@@ -115,12 +118,12 @@ def main():
         print(len(manifest), 'files,', sum(len(f['segments']) for f in manifest), 'segments')
         return
     files(manifest, docs, 'wikipedia', 'bn', wikipedia_paragraphs(args.wiki_paragraphs, cache), 'wikipedia')
-    english = fetch(NTREX.format('src.eng')).splitlines()
+    english = fetch(NTREX.format('src.eng')).split('\n')
     for lang, code in (('bn', 'ben'), ('ar', 'arb'), ('hi', 'hin')):
         path = cache / f'ntrex-{code}.txt'
         if not path.exists():
-            path.write_text(fetch(NTREX.format('ref.' + code)), encoding='utf-8')
-        lines = path.read_text(encoding='utf-8').splitlines()
+            path.write_text(fetch(NTREX.format('ref.' + code)), encoding='utf-8', newline='\n')
+        lines = path.read_text(encoding='utf-8').replace('\r\n', '\n').split('\n')
         rows = [{'id': f'ntrex-{i}', 'src': clean(s), 'ref': clean(e)}
                 for i, (s, e) in enumerate(zip(lines, english)) if s.strip() and e.strip()][:args.ntrex_lines]
         files(manifest, docs, 'ntrex', lang, rows, 'ntrex-news')
