@@ -170,10 +170,13 @@ def segments(docs, results, out):
             problems.append(f"{f['file']}: {len(texts)} paragraphs for {len(f['segments'])} segments")
             continue
         for seg, mt in zip(f['segments'], texts):
-            rows.append({'doc': Path(f['file']).stem, 'source': f['source'], 'target': f['target'],
-                         'kind': seg['domain'], 'id': seg['id'], 'src': seg['src'], 'mt': mt, 'ref': seg['ref']})
+            row = {'doc': Path(f['file']).stem, 'source': f['source'], 'target': f['target'],
+                   'kind': seg['domain'], 'id': seg['id'], 'src': seg['src'], 'mt': mt}
+            if seg.get('ref'):  # text without a reference (evaluation/suite/fresh_text.py) is scored without one
+                row['ref'] = seg['ref']
+            rows.append(row)
     Path(out).write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows), encoding='utf-8')
-    print(len(rows), 'segments with references;', len(problems), 'files left out')
+    print(len(rows), 'segments,', sum('ref' in r for r in rows), 'with references;', len(problems), 'files left out')
     for p in problems:
         print('  ', p)
 
