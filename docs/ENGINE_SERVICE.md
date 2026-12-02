@@ -181,7 +181,7 @@ document text alone as the user message.
 | `TRANSFORMX_SERVICE_API_KEY` (or `..._FILE`) | Engine service sign-in. Without it the service has none and must sit behind a proxy that provides it. |
 | `TRANSFORMX_SERVICE_WORKERS` | Jobs processed at the same time (default 1) |
 | `TRANSFORMX_SERVICE_RETENTION_HOURS` | Engine service: delete finished jobs after this many hours (default 24) |
-| `TRANSFORMX_RUN_RETENTION_HOURS` | Site worker: delete local job folders after this many hours (default 72, `0` keeps them) |
+| `TRANSFORMX_RUN_RETENTION_HOURS` | Website: delete finished jobs this many hours after their last change (unset or `0`, the default, keeps every job). The hosted site worker (`cloud_worker.py`) keeps its own default of 72 |
 | `TRANSFORMX_MIN_FREE_GB` | Site worker: report not ready and take no jobs while the job disk has less free space (default 5) |
 | `timeout_seconds` (engine profile; `[output] job_timeout_seconds` in the settings file) | Seconds a job may run (default 3600). The site worker adds 30 s for every page beyond 100, up to 24 hours. |
 | `TRANSFORMX_FIGURE_WORKERS` | Pictures translated at the same time (default 3; 1 when models share the GPU) |

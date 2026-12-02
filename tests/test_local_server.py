@@ -233,6 +233,43 @@ class LocalServerTests(unittest.TestCase):
         self.assertEqual(reopened.get(job_id)['status'], 'interrupted')
         self.assertEqual(reopened.get(job_id)['error_code'], 'WORKER_HEARTBEAT_LOST')
 
+    def test_jobs_are_kept_unless_a_retention_period_is_set(self):
+        done = self.submit().json()['job_id']
+        self.run_queue()
+        queued = self.submit().json()['job_id']
+        later = time.time() + 1000 * 3600
+        os.environ.pop('TRANSFORMX_RUN_RETENTION_HOURS', None)
+        self.assertEqual(self.server.retention_hours(), 0)
+        self.assertEqual(self.store.remove_old(self.server.retention_hours(), now=later), [])
+        self.assertTrue((self.store.root / done).is_dir())
+        for value, hours in (('', 0), ('0', 0), ('abc', 0), ('-5', 0), ('24', 24)):
+            os.environ['TRANSFORMX_RUN_RETENTION_HOURS'] = value
+            self.assertEqual(self.server.retention_hours(), hours)
+        os.environ.pop('TRANSFORMX_RUN_RETENTION_HOURS', None)
+        self.assertEqual(self.store.remove_old(24, now=time.time()), [])  # finished just now
+        # Past the period: the finished job goes from the disk and from the list; the queued job stays.
+        self.assertEqual(self.store.remove_old(24, now=later), [done])
+        self.assertFalse((self.store.root / done).exists())
+        self.assertEqual([j['id'] for j in self.client.get('/v1/jobs').json()], [queued])
+        self.assertEqual(self.client.get(f'/v1/jobs/{done}').status_code, 404)
+        self.assertTrue((self.store.root / queued).is_dir())
+
+    def test_removed_values_list_the_category_of_the_best_evidence(self):
+        folder = self.store.root / 'findings-case'
+        (folder / 'engine' / 'run').mkdir(parents=True)
+        rows = [{'category': 'Identifiers', 'value': '(945) 555-2008', 'method': 'model_proposal', 'region_id': 'pii-native-1-6'},
+                {'category': 'Phone numbers', 'value': '(945) 555-2008', 'method': 'pattern', 'region_id': 'pii-native-1-6'},
+                {'category': 'Phone numbers', 'value': '(945) 555-2008', 'method': 'field_label', 'region_id': 'p1_r2:cell-5-1'},
+                {'category': 'Names', 'value': 'Hannah Nakamura', 'method': 'model_proposal', 'region_id': 'pii-native-1-1'},
+                {'category': 'Identifiers', 'value': 'S-65644', 'method': 'model_proposal', 'region_id': 'pii-native-1-2'},
+                {'category': 'Identifiers', 'value': 'S-65644', 'method': 'field_label', 'region_id': 'p1_r2:cell-1-1'}]
+        (folder / 'engine' / 'run' / 'pii-findings.json').write_text(json.dumps(rows), encoding='utf-8')
+        listed = {v['value']: v['category'] for v in self.server.redacted_values(folder)['values']}
+        self.assertEqual(listed, {'(945) 555-2008': 'Phone numbers', 'Hannah Nakamura': 'Names', 'S-65644': 'Identifiers'})
+        self.assertEqual(self.server.listed_category([('Names', 'model_proposal'), ('Addresses', 'model_proposal'),
+                                                      ('Addresses', 'model_proposal')], 'Names'), 'Addresses')
+        self.assertEqual(self.server.listed_category([], 'Names'), 'Names')
+
     def test_review_editor_draft_runs_a_verified_manual_redaction(self):
         parent = self.submit().json()['job_id']
         self.run_queue()

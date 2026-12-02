@@ -39,6 +39,15 @@ MAX_BYTES = int(float(os.environ.get('TRANSFORMX_SERVICE_MAX_MB', '100')) * 1_00
 MAX_PAGES = int(os.environ.get('TRANSFORMX_MAX_PAGES', '1000'))
 SERVER_ID = 'local'
 STATUS_SECONDS = 45
+FINISHED = ('succeeded', 'failed', 'cancelled', 'interrupted')
+
+
+def retention_hours():
+    """TRANSFORMX_RUN_RETENTION_HOURS: hours a finished job is kept; unset, empty or 0 keeps every job."""
+    try:
+        return max(0.0, float(os.environ.get('TRANSFORMX_RUN_RETENTION_HOURS') or 0))
+    except ValueError:
+        return 0.0
 CATEGORIES = ['Names', 'Email addresses', 'Phone numbers', 'Addresses', 'Identifiers', 'Bank accounts', 'Dates of birth']
 OPTION_KEYS = {'operation', 'source_language', 'target_language', 'output_format', 'protected_values',
                'document_context', 'pii_categories', 'worker_id', 'pii_style', 'pii_keep', 'translation_model',
@@ -180,6 +189,23 @@ def _page_of(region_id):
     return int(m.group(1) or m.group(2)) if m else None
 
 
+def listed_category(votes, fallback):
+    """The category the removed-values list shows for one value found several times: the finding
+    with the most informative method, in the order the result page's masked-area summary uses
+    (review_items.METHODS: field label, pattern, ..., model proposal), then the most findings. A phone
+    number the model called an identifier, found as a phone by its pattern and its row label, was
+    listed as an identifier while the summary called it a phone number (2026-12-03)."""
+    from transformation.validation.review_items import METHODS
+    if not votes:
+        return fallback
+    rank = lambda method: METHODS.index(method) if method in METHODS else METHODS.index('model_proposal')
+    score = {}
+    for category, method in votes:
+        best, count = score.get(category, (len(METHODS), 0))
+        score[category] = (min(best, rank(method)), count + 1)
+    return min(score, key=lambda c: (score[c][0], -score[c][1], c != fallback))
+
+
 def redacted_values(folder, keep=()):
     """What a PII job removed, for the website's list where a value can be kept visible.
 
@@ -209,9 +235,12 @@ def redacted_values(folder, keep=()):
         elif key != group['key']:
             group['parts'].add(' '.join(f['value'].split()))
         group['occurrences'] += 1
+        group.setdefault('votes', []).append((f.get('category') or 'Identifiers', f.get('method')))
         page = _page_of(f.get('region_id'))
         if page:
             group['pages'].add(page)
+    for g in groups:
+        g['category'] = listed_category(g.pop('votes', []), g['category'])
     groups.sort(key=lambda g: (min(g['pages']) if g['pages'] else 10**6, g['category'], g['key']))
     values = [{'value': g['value'], 'category': g['category'], 'occurrences': g['occurrences'],
                'pages': sorted(g['pages']), 'parts': sorted(g['parts'])[:5]} for g in groups[:MAX_LISTED_VALUES]]
@@ -315,6 +344,27 @@ class Store:
             job['stage'] = stage
             self.save(job)
 
+    def remove_old(self, hours, now=None):
+        """Delete finished jobs (folder and listing) last updated more than `hours` ago; 0 keeps all.
+
+        The website keeps every job unless TRANSFORMX_RUN_RETENTION_HOURS is set (the company decides
+        how long documents stay). It used to call the hosted worker's folder cleanup, which deleted
+        job folders after 72 hours by default and left them in the job list (2026-12-03). Queued,
+        running and draft jobs are never deleted. Returns the ids removed."""
+        if not hours or hours <= 0:
+            return []
+        cutoff = (now or time.time()) - hours * 3600
+        removed = []
+        with self.lock:
+            for job in list(self.jobs.values()):
+                if job['status'] in FINISHED and job.get('updated', job['created']) < cutoff:
+                    folder = self.root / job['id']
+                    if JOB_ID.match(job['id']) and folder.parent == self.root:
+                        shutil.rmtree(folder, ignore_errors=True)
+                    del self.jobs[job['id']]
+                    removed.append(job['id'])
+        return removed
+
     def glossaries(self):
         with self.lock:
             try:
@@ -376,7 +426,9 @@ class Engine:
                     runner.keep_ocr_warm(self.ocr_session)
                     from transformation.pdf.layout_service import ping
                     ping()
-                    runner.clean_old_jobs(self.store.root)
+                    removed = self.store.remove_old(retention_hours())
+                    if removed:
+                        print('Removed', len(removed), 'jobs older than the retention period', flush=True)
                 self.refresh_status()
             except Exception:
                 traceback.print_exc()

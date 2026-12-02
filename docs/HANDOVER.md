@@ -27,8 +27,8 @@ In Korean: [architecture-v1.0-ko.png](images/architecture-v1.0-ko.png).
 
 | What | Where |
 |---|---|
-| Source code | https://github.com/JubayerRafin/Document-Transformation (release `v1.0`) |
-| Docker image | `ghcr.io/jubayerrafin/document-transformation:v1.0` ([Docker guide](DOCKER.md)) |
+| Source code | https://github.com/JubayerRafin/Document-Transformation (release `v1.0.1`) |
+| Docker image | `ghcr.io/jubayerrafin/document-transformation:v1.0.1` ([Docker guide](DOCKER.md)) |
 | Install without Docker, start at boot, stop, update, backups, troubleshooting | [Operations guide](OPERATIONS.md) |
 | Security notes and known limitations | [SECURITY_AND_LIMITATIONS.md](SECURITY_AND_LIMITATIONS.md) |
 | Every setting | [ENGINE_SERVICE.md](ENGINE_SERVICE.md) and `configs/transformx.example.toml` |
@@ -42,7 +42,7 @@ The recommended way is the Docker image. The server needs Linux, an NVIDIA GPU o
 ```bash
 docker run -d --name transformx --gpus all --restart unless-stopped \
   -p 127.0.0.1:8080:8080 -v /srv/transformx:/workspace \
-  ghcr.io/jubayerrafin/document-transformation:v1.0
+  ghcr.io/jubayerrafin/document-transformation:v1.0.1
 docker exec -it transformx python3 tools/service/site_access.py set     # the password or PIN
 ```
 
@@ -71,6 +71,13 @@ and reviewed by Jubayer.
 The evaluation found and fixed three problems: Bengali numbers that made correct translations be
 refused (Bengali text into English: 96% of paragraphs untranslated before, 8% after, on fresh text),
 a crash of the OCR fallback to the CPU, and four problems in the Docker image's first start.
+
+Release v1.0.1 (3 December 2026) fixes four problems found by using the website as people will:
+a note typed into "Document context" could appear translated inside a PDF result; PDFs holding a
+picture with no visible size failed with "Invalid bandwriter header dimensions"; jobs were deleted
+after 72 hours although they should be kept (now only when `TRANSFORMX_RUN_RETENTION_HOURS` is set);
+and the list of removed values could show a value under the wrong category. Personal-data detection
+was measured again on a held-out set of 52 PDFs: 389 values, none missed, no leaks.
 
 <a id="load-test"></a>
 ## Load test

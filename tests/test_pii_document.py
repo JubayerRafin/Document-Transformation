@@ -61,6 +61,11 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(normalize_category('+44 20 7946 0958', 'Identifiers'), 'Phone numbers')
         self.assertEqual(normalize_category('10.0.0.12', 'Phone numbers'), 'Identifiers')
         self.assertEqual(normalize_category('AB-1234-5678', 'Identifiers'), 'Identifiers')
+        # A model's guess that a bare number is an identifier is still read as a phone number...
+        self.assertEqual(normalize_category('722260710', 'Identifiers'), 'Phone numbers')
+        # ...but the field's own label ("National ID") decides, and emails stay emails.
+        self.assertEqual(normalize_category('722260710', 'Identifiers', labelled=True), 'Identifiers')
+        self.assertEqual(normalize_category('ann@example.test', 'Identifiers', labelled=True), 'Email addresses')
 
 
 class DetectDocumentTests(unittest.TestCase):

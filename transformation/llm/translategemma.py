@@ -8,6 +8,30 @@ from transformation.llm.endpoints import is_translategemma
 
 import unicodedata
 
+# The person's own "Document context" note, marked inside the background text the translators get.
+# TranslateGemma's prompt has no place for background: it translated a note such as "Quarterly report
+# for the Korean sales team. Keep product names in English." into the first paragraphs of a PDF
+# (2026-12-03). Its prompt therefore leaves the note out; chat models read it as part of their system
+# message, apart from the document text.
+NOTE_MARK = '⁣'
+
+
+def reader_note(note):
+    """The person's note, marked so translator prompts can recognize it ('' when there is none)."""
+    note = (note or '').replace(NOTE_MARK, '').strip()
+    return f'{NOTE_MARK}{note}{NOTE_MARK}' if note else ''
+
+
+def without_reader_note(context):
+    """Background text without the person's note (and without stray marks)."""
+    import re
+    return re.sub(f'{NOTE_MARK}.*?{NOTE_MARK}', '', context or '', flags=re.S).replace(NOTE_MARK, '')
+
+
+def unmarked(context):
+    """Background text with the note kept and its marks removed."""
+    return (context or '').replace(NOTE_MARK, '')
+
 # Letters each target language is written in. Latin is always allowed (names, codes, brands), as is
 # any script already present in the source.
 _SCRIPTS = {'Latin': 'LATIN', 'Cyrillic': 'CYRILLIC', 'Greek': 'GREEK', 'Arabic': 'ARABIC', 'Hebrew': 'HEBREW',
@@ -185,6 +209,8 @@ def messages(text,language,context='',source='en',model=None):
     # Paragraphs are split at 1500 characters upstream; showing glued placeholders with spaces
     # (_unglued) can add a few characters, which once failed a whole document (2026-11-19).
     if len(text)>1800: raise ValueError('Translation region exceeds 1800 characters; split it upstream.')
+    chat_model=model is not None and not is_translategemma(model)
+    context=(unmarked(context) if chat_model else without_reader_note(context)).strip()
     if len(context)>1000: context=context[:1000]
     header=(f'You are a professional {source_name} ({source}) to {language} ({target_code}) translator. '
         f'Your goal is to accurately convey the meaning and nuances of the original {source_name} text '
@@ -197,7 +223,7 @@ def messages(text,language,context='',source='en',model=None):
     if 'ZXKEEP' in text:
         header+='Copy every ZXKEEP placeholder unchanged exactly once in its corresponding position; never translate it or append a token list. '
     if context: header+='Background for disambiguation only; do not translate or add it: '+context+'\n'
-    if model is not None and not is_translategemma(model):
+    if chat_model:
         header+=(f'The user message is the {source_name} text to translate. Reply with only its {language} '
                  'translation, without any additional explanations, commentary, quotes or Markdown. '
                  # A hosted chat model answered a line holding only "GBP 662,910." with a note that it

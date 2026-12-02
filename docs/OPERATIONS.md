@@ -226,7 +226,9 @@ before telling users.
 - **Jobs** (`runs/local/`) hold the uploaded documents and their results. Back it up if results must
   be kept; it holds personal data, so keep backups as protected as the server. Finished jobs are
   not deleted automatically: delete old job folders when they are no longer needed (each folder is
-  one job; deleting it removes it from the website after the next restart).
+  one job; deleting it removes it from the website after the next restart). To have the website
+  delete finished jobs itself, set `TRANSFORMX_RUN_RETENTION_HOURS` (for example `720` for 30 days)
+  before starting it; queued and running jobs are never deleted.
 - **Settings**: `configs/transformx.toml` and any key files it names.
 - The models and environments in `/workspace` can be downloaded again with the setup scripts; no
   backup is needed.

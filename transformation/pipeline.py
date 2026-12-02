@@ -425,7 +425,8 @@ def run_pipeline(data,filename,*,output_kind='pdf',redact=False,pii_categories=(
             info['warnings'].append('PII detection is provisional. Image text, OCR errors, embedded objects and detector omissions require review.')
         safe_source=run/('processing-source.'+kind); safe_source.write_bytes(safe_data)
         purposes=[p['purpose'] for p in analysis.get('visual_pages',[])]
-        safe_context=mask(options.get('document_context','')+('\nProvisional visual purpose: '+json.dumps(purposes,ensure_ascii=False)[:500] if purposes else ''),[f['value'] for f in findings])
+        from transformation.llm.translategemma import reader_note
+        safe_context=mask(reader_note(options.get('document_context',''))+('\nProvisional visual purpose: '+json.dumps(purposes,ensure_ascii=False)[:500] if purposes else ''),[f['value'] for f in findings])
         if kind=='pdf':
             if translate:
                 if any(u.get('ocr_folder') for u in ir['units']):
