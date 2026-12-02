@@ -39,6 +39,24 @@ class LocalDigitTests(unittest.TestCase):
     def test_a_case_ending_after_a_hyphen_keeps_the_number(self):
         self.assertEqual(refused('২০২২-এর শেষে বিক্রি বেড়েছে।', 'Sales grew at the end of 2022.'), '')
 
+    def test_ordinals_written_with_digits_are_numbers(self):
+        self.assertEqual(refused('এটি কুরআনের ৩৪ তম সূরা এবং এর আয়াত সংখ্যা ৫৪ টি।',
+                                 'It is the 34th chapter of the Quran and has 54 verses.'), '')
+        self.assertEqual(refused('তিনি কাতারের ৯ম আমির।', 'He is the 9th Emir of Qatar.'), '')
+        self.assertEqual(refused('এটি ১৭ শতকে প্রতিষ্ঠিত হয়।', 'It was founded in the 17th century.'), '')
+        self.assertEqual(refused('Das 34. Kapitel des Korans.', 'The 34th chapter of the Quran.'), '')
+        self.assertEqual(refused('It is the 34th chapter.', 'এটি ৩৪তম অধ্যায়।'), '')
+        self.assertTrue(refused('তিনি কাতারের ৯ম আমির।', 'He is the 8th Emir of Qatar.'))
+
+    def test_a_name_in_another_script_joined_to_its_number(self):
+        # Constituencies and districts: "খুলনা-৪" is romanized "Khulna-4" in English.
+        self.assertEqual(refused('তিনি খুলনা-৪ আসনের সাবেক সংসদ সদস্য।',
+                                 'He was a former Member of Parliament for Khulna-4.'), '')
+        self.assertEqual(refused('জামালপুর-৭ ও শেরপুর-২ আসনের সাবেক সংসদ সদস্য।',
+                                 'Former MP for Jamalpur-7 and Sherpur-2.'), '')
+        self.assertTrue(refused('তিনি খুলনা-৪ আসনের সাবেক সংসদ সদস্য।',
+                                'He was a former Member of Parliament for Khulna-5.'))
+
     def test_a_changed_number_from_local_digits_is_still_refused(self):
         self.assertTrue(refused('২০২২ সালের একটি ছবি।', 'A painting from 2021.'))
         self.assertTrue(refused('في عام ٢٠٢٢ ارتفعت الصادرات.', 'In 2023 exports rose.'))

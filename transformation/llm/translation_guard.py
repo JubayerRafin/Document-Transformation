@@ -169,13 +169,45 @@ FULLWIDTH_DIGITS = str.maketrans('０１２３４５６７８９', '0123456789')
 # reading only the translation refused 169 of 960 Bengali-to-English paragraphs, every attempt,
 # and kept them untranslated (WMT24++ evaluation, 2026-12-03).
 LOCAL_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯०१२३४५६७८९٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '0123456789' * 4)
-_LOCAL_NUMBER = re.compile(r'(?<![A-Za-z0-9_/-])[০-৯०-९٠-٩۰-۹]+(?:[.,٫٬][০-৯०-९٠-٩۰-۹]+)*'
+# A hyphen before the number is a separator of a code ("INV-২০২৪") only after Latin letters or digits;
+# after a word in another script it joins a name and its number ("খুলনা-৪", the constituency Khulna-4).
+_LOCAL_NUMBER = re.compile(r'(?<![A-Za-z0-9_/])(?<![A-Za-z0-9_]-)[০-৯०-९٠-٩۰-۹]+(?:[.,٫٬][০-৯०-९٠-٩۰-۹]+)*'
                            r'(?![A-Za-z0-9_/]|-[A-Za-z0-9০-৯०-९٠-٩۰-۹])')
 
 
 def western_numbers(text):
     """Comparison-only: standalone numbers in local digits written with 0-9."""
     return _LOCAL_NUMBER.sub(lambda m: m.group().translate(LOCAL_DIGITS).replace('٫', '.').replace('٬', ','), text)
+
+
+# Ordinals and counters written with digits are numbers on both sides (comparison only). "34th",
+# "9th" and "17th" were not read as numbers while "৩৪ তম", "34." or "34" were, so a correct "the 34th
+# chapter" was refused as an omitted 34 (Bengali Wikipedia check, 2026-12-03; German "34. Kapitel"
+# and Korean "9번째" too). A number joined to a word ending in another script ("৯ম", "৩১টি", "9번째",
+# "2024年") is that number as well.
+_ENGLISH_ORDINAL = re.compile(r'(?<![A-Za-z0-9])(\d+)(?:st|nd|rd|th)(?![A-Za-z0-9])')
+_NATIVE_ENDING = re.compile(r'(?<![A-Za-z0-9_.,-])(\d+)(?=[^\W\d_A-Za-z])')
+_HANGUL = re.compile('[가-힣]')
+
+
+def counted_numbers(text):
+    return _NATIVE_ENDING.sub(r'\1 ', _ENGLISH_ORDINAL.sub(r'\1', text))
+
+
+# A name in another script joined to its number ("খুলনা-4", after western_numbers) is romanized in a
+# translation ("Khulna-4", "Jamalpur-7"), which the code pattern reads as one literal. When the source
+# has the same number after a hyphen and a non-Latin word, the romanized name is ordinary text and the
+# number is compared on its own (comparison only).
+_ROMANIZED_NUMBERED = re.compile(r'\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)*-(\d+)\b')
+
+
+def romanized_numbered_names(source, target):
+    def plain(match):
+        # Any character outside ASCII before the hyphen: Bengali and Hindi words often end in a vowel
+        # sign (খুলনা), which is not a letter to the regular expression's \w.
+        joined = re.search(r'[^\x00-\x7f\s]-' + re.escape(match.group(1)) + r'(?!\d)', source)
+        return match.group(1) if joined else match.group()
+    return _ROMANIZED_NUMBERED.sub(plain, target)
 
 
 # French and Spanish write a space before the percent sign ("19 %", also a no-break space); English
@@ -288,6 +320,12 @@ def validate_candidate(source, target, values=()):
     source, target = source.translate(FULLWIDTH_DIGITS), target.translate(FULLWIDTH_DIGITS)
     values = [western_numbers(v.translate(FULLWIDTH_DIGITS)) for v in values]
     source, target = western_numbers(source), western_numbers(target)
+    # Korean ordinals and counters have their own rules (localized_numbers: "3번째" is the 3rd, "3개"
+    # is not), and a protected value ("3rd") must come back as written: neither is read as a number here.
+    if not _HANGUL.search(source + target) and not any(_ENGLISH_ORDINAL.search(v) or _NATIVE_ENDING.search(v)
+                                                       for v in values):
+        source, target = counted_numbers(source), counted_numbers(target)
+    target = romanized_numbered_names(source, target)
     if not any(_SPACED_PERCENT.search(v) for v in values):   # a protected "19 %" stays as written
         source, target = percent_spacing(source), percent_spacing(target)
     for piece, count in Counter(glued_placeholders(source)).items():
