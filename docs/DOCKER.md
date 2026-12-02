@@ -42,7 +42,9 @@ It is ready when the log shows `TransformX website:`. Later starts take 2–3 mi
 
 ## Password or PIN
 
-Set the password or PIN everyone uses to sign in:
+Until a password or PIN is set, **the website has no sign-in page** and opens straight to the upload
+screen. That is safe while the port is published on `127.0.0.1` only and people use an SSH tunnel (the
+`docker run` command above). Set the password or PIN everyone uses to sign in:
 
 ```bash
 docker exec -it transformx python3 tools/service/site_access.py set
