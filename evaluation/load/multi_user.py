@@ -236,13 +236,13 @@ def person(user, docs, args, shared, rng):
             if job['status'] in TERMINAL:
                 entry['finished_seen'] = time.time()
                 entry['status'], entry['error_code'] = job['status'], job.get('error_code')
-                # The server's own times: created, its first stage (the job started), last update.
-                code, events = client.call(f"/v1/jobs/{entry['job']}/events", timed='job_events')
-                stages = json.loads(events) if code == 200 else []
-                if stages and stages[0].get('created') and job.get('created'):
-                    entry['queue_seconds'] = round(stages[0]['created'] - job['created'], 1)
-                    entry['run_seconds'] = round(job['updated'] - stages[0]['created'], 1)
+                # The server's own times: the engine's measured run time, and the rest of the time from
+                # upload to the end, spent waiting in the queue.
+                client.call(f"/v1/jobs/{entry['job']}/events", timed='job_events')  # as the progress page does
                 entry['server_seconds'] = (job.get('metrics') or {}).get('total_seconds')
+                if entry['server_seconds'] and job.get('created') and job.get('updated'):
+                    entry['run_seconds'] = round(entry['server_seconds'], 1)
+                    entry['queue_seconds'] = round(max(0.0, job['updated'] - job['created'] - entry['server_seconds']), 1)
                 entry['pages'] = job.get('pages')
                 if job['status'] == 'succeeded':
                     result = next(a for a in job['artifacts'] if a['kind'] == 'result')
