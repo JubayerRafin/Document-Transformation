@@ -26,6 +26,23 @@ class LocalDigitTests(unittest.TestCase):
     def test_identifier_in_local_digits_is_still_refused(self):
         self.assertTrue(refused('Invoice INV-2024 is due.', 'চালান INV-২০২৪ বকেয়া।'))
 
+    def test_local_digits_in_the_source_are_the_same_numbers(self):
+        # Into English the source carries the local digits (Bengali, Arabic, Hindi news text).
+        self.assertEqual(refused('২০২২ সালের একটি ছবি ১৩ জানুয়ারি থেকে গ্যালারিতে দেখানো হবে।',
+                                 'A 2022 painting will be shown at the gallery from 13 January.'), '')
+        self.assertEqual(refused('গ্যালারিটি ৭৪১৪ সান্টা মনিকা Blvd-এ অবস্থিত।',
+                                 'The gallery is at 7414 Santa Monica Blvd.'), '')
+        self.assertEqual(refused('في عام ٢٠٢٢ ارتفعت الصادرات بنسبة ١٢٫٥ في المائة.',
+                                 'In 2022 exports rose by 12.5 percent.'), '')
+        self.assertEqual(refused('१५ अगस्त को ३०० लोग आए।', '300 people came on 15 August.'), '')
+
+    def test_a_case_ending_after_a_hyphen_keeps_the_number(self):
+        self.assertEqual(refused('২০২২-এর শেষে বিক্রি বেড়েছে।', 'Sales grew at the end of 2022.'), '')
+
+    def test_a_changed_number_from_local_digits_is_still_refused(self):
+        self.assertTrue(refused('২০২২ সালের একটি ছবি।', 'A painting from 2021.'))
+        self.assertTrue(refused('في عام ٢٠٢٢ ارتفعت الصادرات.', 'In 2023 exports rose.'))
+
 
 class PercentSpacingTests(unittest.TestCase):
     def test_spaced_percent_may_come_back_unspaced(self):

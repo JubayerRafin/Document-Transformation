@@ -163,9 +163,14 @@ FULLWIDTH_DIGITS = str.maketrans('０１２３４５６７８９', '0123456789')
 # Bengali, Devanagari, Arabic-Indic and Persian digits are the same numbers too: "1. Any change ..."
 # translated "১. চুক্তিতে ..." (a Bengali list number) was refused as an omitted 1 (hosted-model comparison,
 # 2026-11-26). Only a number standing on its own is read this way; digits touching Latin letters or an
-# identifier separator ("INV-২০২৪") still count as a changed identifier.
+# identifier separator ("INV-২০২৪") still count as a changed identifier. A case ending after a hyphen
+# ("২০২২-এ", in 2022) is a word, not an identifier: the number before it is read too.
+# Both sides are read so: a Bengali source writes "২০২২ সালের" and its English translation "2022";
+# reading only the translation refused 169 of 960 Bengali-to-English paragraphs, every attempt,
+# and kept them untranslated (WMT24++ evaluation, 2026-12-03).
 LOCAL_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯०१२३४५६७८९٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '0123456789' * 4)
-_LOCAL_NUMBER = re.compile(r'(?<![A-Za-z0-9_/-])[০-৯०-९٠-٩۰-۹]+(?:[.,٫٬][০-৯०-९٠-٩۰-۹]+)*(?![A-Za-z0-9_/-])')
+_LOCAL_NUMBER = re.compile(r'(?<![A-Za-z0-9_/-])[০-৯०-९٠-٩۰-۹]+(?:[.,٫٬][০-৯०-९٠-٩۰-۹]+)*'
+                           r'(?![A-Za-z0-9_/]|-[A-Za-z0-9০-৯०-९٠-٩۰-۹])')
 
 
 def western_numbers(text):
@@ -281,8 +286,8 @@ def validate_candidate(source, target, values=()):
             and any(c.isalpha() for c in re.sub(r'\{v\d+\}', '', target))):
         raise ValueError('Translation added words to a source without text.')
     source, target = source.translate(FULLWIDTH_DIGITS), target.translate(FULLWIDTH_DIGITS)
-    values = [v.translate(FULLWIDTH_DIGITS) for v in values]
-    target = western_numbers(target)
+    values = [western_numbers(v.translate(FULLWIDTH_DIGITS)) for v in values]
+    source, target = western_numbers(source), western_numbers(target)
     if not any(_SPACED_PERCENT.search(v) for v in values):   # a protected "19 %" stays as written
         source, target = percent_spacing(source), percent_spacing(target)
     for piece, count in Counter(glued_placeholders(source)).items():
