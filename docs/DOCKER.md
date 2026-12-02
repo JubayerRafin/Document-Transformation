@@ -12,7 +12,7 @@ same software.
 - The NVIDIA driver (`nvidia-smi` works), Docker, and the
   [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
   which lets containers use the GPU.
-- About 100 GB of free disk: 20 GB for the image, 45 GB for the models, the rest for jobs.
+- About 120 GB of free disk: about 40 GB for the image (a 20 GB download), 45 GB for the models, the rest for jobs.
 - Internet access on the first start, to download the models. Later starts need none.
 
 ## Start it
