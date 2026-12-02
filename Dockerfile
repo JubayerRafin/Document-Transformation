@@ -29,10 +29,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     UV_LINK_MODE=copy \
     UV_NO_CACHE=1
 
-# System packages: Python, LibreOffice (Word and PowerPoint), fonts for all eleven languages,
+# System packages: Python (with its headers: vLLM's Triton compiles a small CUDA helper on the first
+# start), LibreOffice (Word and PowerPoint), fonts for all eleven languages,
 # Tesseract (Bengali, Arabic, Hindi, Japanese and Chinese scans), and the tools the start scripts use.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 python3-venv python3-pip ca-certificates curl zstd git gcc g++ procps util-linux \
+      python3 python3-venv python3-pip python3-dev ca-certificates curl zstd git gcc g++ procps util-linux \
       libglib2.0-0 libgl1 libgomp1 fontconfig \
       libreoffice-writer libreoffice-impress fonts-noto-cjk fonts-noto-core fonts-dejavu-core \
       tesseract-ocr tesseract-ocr-ben tesseract-ocr-ara tesseract-ocr-script-beng tesseract-ocr-hin \
