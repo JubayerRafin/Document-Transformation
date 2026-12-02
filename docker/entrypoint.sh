@@ -21,7 +21,7 @@ done
 if [ ! -f /workspace/models/qwen3.5-9b-fp8/config.json ] || [ ! -f /workspace/models/translategemma-12b/.verified ] \
     || { [ "${TRANSFORMX_HIGH_QUALITY_SETUP:-0}" = 1 ] && [ ! -f /workspace/models/translategemma-27b/.verified ]; }; then
   echo "Downloading the models into /workspace/models (first start only; this takes a while)..."
-  bash tools/gpu/setup_vllm.sh
+  bash tools/gpu/setup_vllm.sh || echo "The model download did not finish (see above); TransformX will try to start anyway."
 fi
 
 # Inside the container the site listens on 0.0.0.0; the port you publish decides who reaches it.
@@ -39,7 +39,15 @@ stop() {
 }
 trap stop TERM INT
 
-bash tools/gpu/start_site.sh
+if ! bash tools/gpu/start_site.sh; then
+  # Stay up so the cause can be read (docker logs, or docker exec into the container); a container
+  # that exits at once would only restart into the same failure.
+  echo "TransformX did not start. The last lines of each log:"
+  for log in /workspace/vllm.log /workspace/vllm-translation.log /workspace/transformx-site.log; do
+    [ -f "$log" ] && { echo "--- $log"; tail -n 40 "$log"; }
+  done
+  echo "Fix the cause, then run: docker restart <container>"
+fi
 # Keep the container running while the site runs (the watchdog starts again whatever stops).
 touch /workspace/transformx-site.log
 tail -n 0 -F /workspace/transformx-site.log &
