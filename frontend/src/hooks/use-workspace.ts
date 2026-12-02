@@ -2,20 +2,60 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ApiClient,
+  ApiError,
   type Account,
   type Job,
   type Worker,
 } from "@/lib/api";
+/** The server asks for its password or PIN: this request was refused until the person signs in. */
+function signInNeeded(e: unknown) {
+  return e instanceof ApiError && e.status === 401 && e.code === "SIGN_IN_REQUIRED";
+}
 export function useWorkspace() {
   const [api] = useState(() => new ApiClient()),
     [account, setAccount] = useState<Account | null>(null),
+    [needsSignIn, setNeedsSignIn] = useState(false),
     [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState<Job[]>([]),
     [workers, setWorkers] = useState<Worker[]>([]),
     [error, setError] = useState("");
-  const handleError = useCallback((e: unknown) => {
-    setError(e instanceof Error ? e.message : "The service is unavailable.");
-  }, []);
+  const handleError = useCallback(
+    (e: unknown) => {
+      if (signInNeeded(e)) {
+        // The session ended (it expired, the password changed or the server restarted).
+        api.csrf = "";
+        setAccount(null);
+        setJobs([]);
+        setNeedsSignIn(true);
+        setError(e instanceof Error ? e.message : "");
+        return;
+      }
+      setError(e instanceof Error ? e.message : "The service is unavailable.");
+    },
+    [api],
+  );
+  const signIn = useCallback(
+    async (password: string) => {
+      const user = await api.login(password);
+      setError("");
+      setNeedsSignIn(false);
+      setAccount(user);
+    },
+    [api],
+  );
+  const signOut = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      // Signed out on this page either way: the server forgets the session when it restarts.
+    }
+    api.csrf = "";
+    setAccount(null);
+    setJobs([]);
+    setWorkers([]);
+    setError("");
+    setNeedsSignIn(true);
+  }, [api]);
   const refresh = useCallback(
     async (signal?: AbortSignal) => {
       const session = api.csrf;
@@ -45,7 +85,9 @@ export function useWorkspace() {
         if (!ctrl.signal.aborted) setAccount(u);
       })
       .catch((e) => {
-        if (!ctrl.signal.aborted) handleError(e);
+        if (ctrl.signal.aborted) return;
+        if (signInNeeded(e)) setNeedsSignIn(true);
+        else handleError(e);
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);
@@ -81,6 +123,9 @@ export function useWorkspace() {
     api,
     account,
     setAccount,
+    needsSignIn,
+    signIn,
+    signOut,
     loading,
     jobs,
     workers,

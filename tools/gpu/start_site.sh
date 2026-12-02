@@ -8,7 +8,8 @@
 #        ssh -L 8080:localhost:8080 -p <port> root@<server>    and open http://localhost:8080
 #
 # TRANSFORMX_HOST (default 127.0.0.1) and TRANSFORMX_PORT (default 8080) choose where the website
-# listens; TRANSFORMX_PASSWORD asks every visitor for a password (needed before listening on 0.0.0.0).
+# listens. A password or PIN (python3 tools/service/site_access.py set) makes every visitor sign in;
+# it is needed before listening beyond this machine (TRANSFORMX_PASSWORD also works).
 set -euo pipefail
 app="$(cd "$(dirname "$0")/../.." && pwd)"
 python="${TRANSFORMX_PYTHON:-/workspace/paddle-env/bin/python}"
@@ -17,8 +18,9 @@ host="${TRANSFORMX_HOST:-127.0.0.1}"
 port="${TRANSFORMX_PORT:-8080}"
 [ -x "$python" ] || { echo "GPU Python not found: $python (run the setup scripts first)."; exit 1; }
 [ -f "$app/frontend/out/workspace.html" ] || { echo "Website not built: run 'npm --prefix frontend ci && npm --prefix frontend run build'."; exit 1; }
-if [ "$host" != 127.0.0.1 ] && [ "$host" != localhost ] && [ -z "${TRANSFORMX_PASSWORD:-}" ]; then
-  echo "Set TRANSFORMX_PASSWORD before listening on $host: without it anyone who reaches the address can use the server."
+password_file="${TRANSFORMX_PASSWORD_FILE:-/workspace/transformx-password}"
+if [ "$host" != 127.0.0.1 ] && [ "$host" != localhost ] && [ -z "${TRANSFORMX_PASSWORD:-}" ] && [ ! -s "$password_file" ]; then
+  echo "Set a password before listening on $host (python3 tools/service/site_access.py set): without it anyone who reaches the address can use the server."
   exit 1
 fi
 

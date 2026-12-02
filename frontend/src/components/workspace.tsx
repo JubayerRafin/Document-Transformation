@@ -13,6 +13,7 @@ import {
   FilePlus2,
   Files,
   Loader2,
+  LogOut,
   Menu,
   Server,
   ShieldCheck,
@@ -27,6 +28,7 @@ import { HistoryPanel } from "./history-panel";
 import { ProgressPanel } from "./progress-panel";
 import { PreviewPanel } from "./preview-panel";
 import { GlossaryPanel } from "./glossary-panel";
+import { SignIn } from "./sign-in";
 type View = "new" | "history" | "progress" | "result" | "glossary";
 const titles: Record<View, [string, string]> = {
   new: [
@@ -185,7 +187,15 @@ export function Workspace() {
                 </span>
               </span>
             </div>
-            <ServerStatus server={s.workers[0]} />
+            <div className="flex items-center gap-3">
+              <ServerStatus server={s.workers[0]} />
+              {s.account?.sign_in && (
+                <Button variant="ghost" size="sm" onClick={() => void s.signOut()}>
+                  <LogOut />
+                  <span className="hidden sm:inline">Sign out</span>
+                </Button>
+              )}
+            </div>
           </header>
           {mobile && (
             <m.div
@@ -221,7 +231,7 @@ export function Workspace() {
                 </Button>
               )}
             </m.div>
-            {s.error && (
+            {s.error && !s.needsSignIn && (
               <div
                 role="alert"
                 className="mb-5 flex items-start justify-between gap-4 rounded-xl border border-red-800 bg-red-950 p-4 text-sm text-destructive"
@@ -243,6 +253,8 @@ export function Workspace() {
                 <Loader2 className="size-5 animate-spin text-primary" />
                 Loading your workspace…
               </div>
+            ) : !s.account && s.needsSignIn ? (
+              <SignIn onSignIn={s.signIn} notice={s.error} />
             ) : !s.account ? (
               <section className="rounded-2xl border border-border bg-background px-6 py-20 text-center">
                 <Files className="mx-auto mb-5 size-10 text-primary" />

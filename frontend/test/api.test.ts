@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { ApiClient, ApiError, validatePdf, validateDocument, documentKind, downloadUrl } from "../src/lib/api";
 import { job } from "./fixtures";
 describe("existing API contract", () => {
-  it("uses session cookies, safe errors and exact sign-in fields", async () => {
+  it("signs in with the server password or PIN, using session cookies", async () => {
     const transport = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -13,14 +13,14 @@ describe("existing API contract", () => {
       ),
     );
     const api = new ApiClient(transport);
-    await api.login("test@example.com", "secret");
+    await api.login("482913");
     expect(transport).toHaveBeenCalledWith(
       "/v1/session",
       expect.objectContaining({
         credentials: "same-origin",
         cache: "no-store",
         method: "POST",
-        body: JSON.stringify({ name: "test@example.com", password: "secret" }),
+        body: JSON.stringify({ password: "482913" }),
       }),
     );
     expect(api.csrf).toBe("csrf");
