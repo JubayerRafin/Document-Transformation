@@ -10,6 +10,21 @@ import time
 from uuid import uuid4
 
 
+
+def _installed_versions(names):
+    """Versions for the run record. Paddle is installed as paddlepaddle-gpu or paddlepaddle: either
+    counts, so reading on the CPU (the fallback when the GPU is full) works on a GPU-only install."""
+    from importlib.metadata import PackageNotFoundError, version
+    found = {}
+    for name in names:
+        for candidate in (('paddlepaddle-gpu', 'paddlepaddle') if name.startswith('paddlepaddle') else (name,)):
+            try:
+                found[candidate] = version(candidate)
+                break
+            except PackageNotFoundError:
+                continue
+    return found
+
 def worker(crop, output):
     os.environ.setdefault('FLAGS_use_mkldnn', 'false')
     os.environ.setdefault('FLAGS_enable_pir_api', '0')
@@ -30,7 +45,7 @@ def worker(crop, output):
     result = {'text': str(results[0]['rec_text']), 'score': float(results[0]['rec_score']),
               'load_seconds': round(loaded-started, 2),
               'inference_seconds': round(time.monotonic()-loaded, 2),
-              'versions': {p: version(p) for p in ('paddleocr', 'paddlepaddle', 'paddlex')},
+              'versions': _installed_versions(('paddleocr', 'paddlepaddle', 'paddlex')),
               'flags': {k: os.environ[k] for k in ('FLAGS_use_mkldnn', 'FLAGS_enable_pir_api')}}
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
 
