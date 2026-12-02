@@ -19,7 +19,9 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- the server --------------------------------------------------------------------------------------
-FROM ubuntu:24.04
+# NVIDIA's CUDA 13.0 developer image (Ubuntu 24.04): vLLM's PyTorch is built for CUDA 13.0, and on the
+# first start vLLM compiles attention kernels with nvcc (FlashInfer), so the CUDA compiler must be there.
+FROM nvidia/cuda:13.0.2-devel-ubuntu24.04
 ARG PADDLE_CUDA=cu126
 ENV DEBIAN_FRONTEND=noninteractive \
     NVIDIA_VISIBLE_DEVICES=all \

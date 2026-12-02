@@ -3,7 +3,7 @@ name: Docker image
 # Builds the TransformX image (Dockerfile) and publishes it to GitHub's container registry:
 #   ghcr.io/<owner>/document-transformation:<tag>   (docs/DOCKER.md)
 # On a version tag (v1.0) it is published as that version and "latest"; on main as "main"; by hand
-# (Actions > Docker image > Run workflow) as the branch name.
+# (Actions > Docker image > Run workflow) as the branch name. Every build is also sha-<commit>.
 on:
   push:
     tags: ['v*']
@@ -45,7 +45,7 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           ref="${GITHUB_REF_NAME//\//-}"
-          tags="$image:$ref"
+          tags="$image:$ref $image:sha-${GITHUB_SHA::7}"   # sha-...: this exact build
           [ "$GITHUB_REF_TYPE" = tag ] && tags="$tags $image:latest"
           echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
