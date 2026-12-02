@@ -12,7 +12,12 @@ repo=RedHatAI/Qwen3.5-9B-FP8-dynamic
 revision=790f0576d2d77dd5322aa0603a470bd9e3a3d1f6
 export UV_CACHE_DIR="${UV_CACHE_DIR:-/workspace/uv-cache}" UV_LINK_MODE=hardlink
 
-command -v uv >/dev/null || { echo "uv is required (https://docs.astral.sh/uv/)."; exit 1; }
+# uv (Python package installer): installed here when the server has none.
+if ! command -v uv >/dev/null; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+command -v uv >/dev/null || { echo 'uv could not be installed (https://docs.astral.sh/uv/).'; exit 1; }
 if ! "$env_dir/bin/python" -c "import vllm" 2>/dev/null; then
   uv venv -q -p 3.12 "$env_dir"
   VIRTUAL_ENV="$env_dir" uv pip install -q "vllm==0.33.0"
