@@ -78,9 +78,9 @@ The models, jobs and password stay in the volume. Wait until no job is running f
 
 ## Settings
 
-Optional settings go in `/srv/transformx/transformx.toml` on the server (copy
-[configs/transformx.example.toml](../configs/transformx.example.toml)); restart the container after a
-change. Environment settings can be given with `-e`, for example:
+Optional settings go in `/srv/transformx/transformx.toml` on the server. The first start puts the
+commented example there ([configs/transformx.example.toml](../configs/transformx.example.toml)), so
+it changes nothing until a line is uncommented; restart the container after a change. Environment settings can be given with `-e`, for example:
 
 - `-e TRANSFORMX_HIGH_QUALITY_SETUP=1`: also download the higher-quality TranslateGemma 27B model
   (about 55 GB more; needs a GPU of 40 GB or more).
