@@ -67,6 +67,11 @@ applied to every new translation.
 
 ## How it works
 
+![TransformX architecture, release v1.0](docs/images/architecture-v1.0-en.png)
+
+The same diagram in Korean: [architecture-v1.0-ko.png](docs/images/architecture-v1.0-ko.png). Both are drawn as SVG
+(`docs/images/*.svg`).
+
 ```
 Browser ──(SSH tunnel, or the company network with a password)──> GPU server, port 8080
                                        tools/service/local_server.py: website, API, job queue

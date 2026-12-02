@@ -19,6 +19,10 @@ no document, account or log goes to an outside service. The models are open mode
 the server (TranslateGemma 12B for translation, Qwen 3.5 9B for personal data, PaddleOCR and
 Tesseract for scans).
 
+![TransformX architecture, release v1.0](images/architecture-v1.0-en.png)
+
+In Korean: [architecture-v1.0-ko.png](images/architecture-v1.0-ko.png).
+
 ## Where everything is
 
 | What | Where |

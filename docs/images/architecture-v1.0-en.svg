@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="968" viewBox="0 0 1600 968" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+ <linearGradient id="paper" x1="23" y1="10" x2="76" y2="86" gradientUnits="userSpaceOnUse"><stop stop-color="#EFFAFF"/><stop offset=".48" stop-color="#78D8F7"/><stop offset="1" stop-color="#007FB7"/></linearGradient>
+ <linearGradient id="ribbon" x1="11" y1="85" x2="82" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#60E5F0"/><stop offset=".5" stop-color="#0096D6"/><stop offset="1" stop-color="#0077B5"/></linearGradient>
+ <symbol id="logo" viewBox="0 0 100 100">
+  <path d="M9 28Q7 23 13 23H32L62 80H43Q39 80 37 76Z" fill="#007CB3" opacity=".45"/>
+  <path d="M21 10H39Q44 10 47 15L80 80Q83 86 76 86H61Q55 86 52 80L16 17Q13 10 21 10Z" fill="url(#paper)"/>
+  <path d="M39 10L49 29H43Q36 29 36 22V10Z" fill="#DFF8FF"/>
+  <path d="M24 31H37M28 40H42M33 49H46" stroke="#126C9B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M10 80L60 29Q64 25 70 25H85L37 81Q33 86 26 86H13Q6 86 10 80Z" fill="url(#ribbon)"/>
+  <rect x="77" y="12" width="9" height="9" rx="2" fill="#43C8F3"/>
+  <rect x="89" y="3" width="7" height="7" rx="1.6" fill="#0096D6"/>
+  <rect x="90" y="18" width="6" height="6" rx="1.4" fill="#79E7ED"/>
+ </symbol>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F7FBF"/></marker>
+ <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7C93A8"/></marker>
+ <!-- line icons, 24x24 -->
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.8.2 4.5 2 4.5 4.8"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+ <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7.5M9.3 10l2.7-2.7 2.7 2.7"/></symbol>
+ <symbol id="i-queue" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/></symbol>
+ <symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 12l8.5-4.8M12 12v9.5M12 12L3.5 7.2"/></symbol>
+ <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 0 0 .3-8A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M13.5 9.5l2 2"/></symbol>
+ <symbol id="i-geom" viewBox="0 0 24 24"><path d="M5 7V4h3M16 4h3v3M19 17v3h-3M8 20H5v-3"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4.5"/></symbol>
+ <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14h7M9 17h5"/></symbol>
+ <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14.5h18M9 5v14M15 5v14"/></symbol>
+ <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.8"/><path d="M3.5 17.5l5-5 4 4 3-3 5 5"/></symbol>
+ <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7.5 9h9M7.5 12h9M7.5 15h5.5"/></symbol>
+ <symbol id="i-translate" viewBox="0 0 24 24"><path d="M3.5 5h10M8.5 3v2M6 5c.6 3.5 3 6.3 6.5 8M11.3 5C10.6 8.6 8 11.5 4 13"/><path d="M12.5 21l4-9.5 4 9.5M13.8 18h5.4"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4M9 7.5h6"/></symbol>
+ <symbol id="i-shieldok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+ <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19.5 10A8 8 0 0 0 5.2 7M4.5 3.5V7.5h4M4.5 14a8 8 0 0 0 14.3 3M19.5 20.5v-4h-4"/></symbol>
+ <symbol id="i-pii" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><rect x="7.5" y="10" width="9" height="3.6" rx="1" fill="currentColor"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.2l9 4.8 9-4.8M3 16.4l9 4.8 9-4.8"/></symbol>
+ <symbol id="i-lines" viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h12M4 15h16M4 19.5h9"/></symbol>
+ <symbol id="i-font" viewBox="0 0 24 24"><path d="M3 19l5.5-14 5.5 14M5.2 14h6.6"/><path d="M20.5 12.5v6.5M20.5 15.5a3 3 0 1 0 0 .1"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v2.5H9z"/><path d="M8.5 11.5l1.8 1.8 3.2-3.3M8.5 16.5h7"/></symbol>
+ <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5L4.5 14h7l-1 7.5L19 10h-7z"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.4"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13.5" r="2.2"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 18v-5M10.5 18V9M15 18v-7M19.5 18V5"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 12h2.5M16 9h2.5M16 12h2.5"/></symbol>
+ <style>
+  .ic{fill:none;stroke:#0A7BC2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#0A7BC2}
+  .icw{fill:none;stroke:#FFFFFF;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#FFFFFF}
+  .icr{fill:none;stroke:#8EA0B2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#8EA0B2}
+  .box{fill:#FFFFFF;stroke:#2F8FCB;stroke-width:1.6}
+  .tile{fill:#E2F1FB}
+  .t{font-size:16.5px;font-weight:700;fill:#0B2A4A}
+  .s{font-size:12.5px;fill:#4A6178}
+  .xs{font-size:11px;fill:#4A6178}
+  .lab{font-size:12.5px;font-weight:700;fill:#0A7BC2;letter-spacing:.6px}
+  .ln{fill:none;stroke:#1F7FBF;stroke-width:1.6}
+  .dash{stroke-dasharray:5 4}
+  .chip{fill:#F2F8FD;stroke:#9CC6E3;stroke-width:1.1}
+ </style>
+</defs>
+
+<rect width="1600" height="968" fill="#F7FBFE"/>
+
+<!-- header -->
+<use href="#logo" x="640" y="6" width="60" height="60"/>
+<text x="710" y="52" font-size="42" font-weight="800" fill="#0B2A4A">TransformX</text>
+<text x="800" y="82" text-anchor="middle" font-size="19" fill="#23384D">Self-hosted System Architecture</text>
+<text x="1540" y="32" text-anchor="end" class="lab" font-size="14">RELEASE V1.0</text>
+<text x="1540" y="50" text-anchor="end" class="xs">3 DEC 2026</text>
+
+<!-- access row -->
+<rect x="40" y="98" width="340" height="66" rx="10" class="box"/>
+<rect x="54" y="109" width="44" height="44" rx="10" class="tile"/><use href="#i-users" x="62" y="117" width="28" height="28" class="ic"/>
+<text x="112" y="128" class="t">Browser</text><text x="112" y="149" class="s">Company users · Team</text>
+<path d="M380 131H446" class="ln" marker-end="url(#ar)"/>
+<rect x="450" y="98" width="350" height="66" rx="10" class="box"/>
+<rect x="464" y="109" width="44" height="44" rx="10" class="tile"/><use href="#i-lock" x="472" y="117" width="28" height="28" class="ic"/>
+<text x="522" y="128" class="t">Private link</text><text x="522" y="149" class="s">SSH tunnel or company network</text>
+
+<rect x="862" y="106" width="250" height="50" rx="25" fill="#E3F6EC" stroke="#0E8F5E" stroke-width="1.6"/>
+<use href="#i-box" x="880" y="117" width="28" height="28" class="ic"/>
+<text x="918" y="127" class="lab" font-size="11">DELIVERED</text><text x="918" y="145" class="s" font-weight="600" fill="#0B2A4A">Docker image · v1.0</text>
+
+<rect x="1170" y="98" width="370" height="66" rx="10" fill="#F4F6F8" stroke="#C5CFD8" stroke-width="1.3"/>
+<text x="1188" y="128" font-size="12" font-weight="700" fill="#9A5A5A" letter-spacing=".6">NO OUTSIDE</text><text x="1188" y="145" font-size="12" font-weight="700" fill="#9A5A5A" letter-spacing=".6">SERVICE</text>
+<g>
+ <use href="#i-chip" x="1290" y="104" width="32" height="32" class="icr"/><path d="M1291 133L1321 107" stroke="#D05050" stroke-width="2.2" stroke-linecap="round"/>
+ <text x="1306" y="154" text-anchor="middle" class="xs">External AI</text>
+ <use href="#i-cloud" x="1375" y="104" width="32" height="32" class="icr"/><path d="M1376 133L1406 107" stroke="#D05050" stroke-width="2.2" stroke-linecap="round"/>
+ <text x="1391" y="154" text-anchor="middle" class="xs">Cloud</text>
+ <use href="#i-disk" x="1460" y="104" width="32" height="32" class="icr"/><path d="M1461 133L1491 107" stroke="#D05050" stroke-width="2.2" stroke-linecap="round"/>
+ <text x="1476" y="154" text-anchor="middle" class="xs">External DB</text>
+</g>
+
+<!-- server panel -->
+<rect x="38" y="186" width="1524" height="566" rx="14" fill="#EEF6FC" stroke="#BFD9EC" stroke-width="1.4"/>
+<text x="60" y="208" class="lab">COMPANY GPU SERVER (SELF-HOSTED)</text>
+<use href="#i-chip" x="1300" y="194" width="18" height="18" class="ic"/>
+<text x="1540" y="208" text-anchor="end" class="lab">40 GB+ GPU · TESTED ON L40S</text>
+<path d="M625 164V222" class="ln" marker-end="url(#ar)"/>
+<text x="635" y="181" class="xs" font-weight="600">HTTPS</text>
+
+<rect x="60" y="222" width="340" height="68" rx="10" class="box"/>
+<rect x="74" y="234" width="44" height="44" rx="10" fill="#0A7BC2"/><use href="#i-chip" x="82" y="242" width="28" height="28" class="icw"/>
+<text x="132" y="253" class="t">One GPU server</text><text x="132" y="274" class="s">Site · Jobs · Models · Watchdog</text>
+
+<rect x="450" y="222" width="350" height="68" rx="10" class="box"/>
+<rect x="464" y="234" width="44" height="44" rx="10" class="tile"/><use href="#i-monitor" x="472" y="242" width="28" height="28" class="ic"/>
+<text x="522" y="253" class="t">Website</text><text x="522" y="274" class="s">Password/PIN · 20 files · Review</text>
+<path d="M800 256H866" class="ln" marker-end="url(#ar)"/>
+<rect x="870" y="222" width="330" height="68" rx="10" class="box"/>
+<rect x="884" y="234" width="44" height="44" rx="10" class="tile"/><use href="#i-queue" x="892" y="242" width="28" height="28" class="ic"/>
+<text x="942" y="253" class="t">Job manager</text><text x="942" y="274" class="s">Queue · 2 jobs at once · Progress</text>
+<path d="M1200 256H1236" class="ln" marker-end="url(#ar)"/>
+<rect x="1240" y="222" width="300" height="68" rx="10" class="box"/>
+<rect x="1254" y="234" width="44" height="44" rx="10" class="tile"/><use href="#i-disk" x="1262" y="242" width="28" height="28" class="ic"/>
+<text x="1312" y="253" class="t">Local storage</text><text x="1312" y="274" class="s">Uploads · Results · Kept</text>
+
+<!-- source pdf -->
+<path d="M1035 290V312H130V396" class="ln" marker-end="url(#ar)"/>
+<text x="700" y="306" text-anchor="middle" class="xs" font-weight="600" fill="#1F7FBF">Source document</text>
+
+<!-- input -->
+<rect x="60" y="398" width="140" height="204" rx="10" class="box"/>
+<text x="130" y="424" text-anchor="middle" class="lab" font-size="15">INPUT</text>
+<g transform="translate(92 436)">
+ <path d="M4 0H50L72 22V86H4z" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M50 0V22H72" fill="#DCEBF6" stroke="#0B2A4A" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M15 30H58M15 40H58M15 50H46" stroke="#7FB6DC" stroke-width="3" stroke-linecap="round"/>
+ <rect x="-4" y="58" width="56" height="22" rx="3" fill="#E02424"/>
+ <text x="24" y="75" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">PDF</text>
+</g>
+<text x="130" y="550" text-anchor="middle" class="t" font-size="13.5">PDF · Word · PPT</text>
+<text x="130" y="568" text-anchor="middle" class="xs">Digital · Scanned</text>
+<rect x="74" y="576" width="112" height="19" rx="9.5" fill="#E3F6EC"/>
+<text x="130" y="590" text-anchor="middle" font-size="11" font-weight="700" fill="#0E8F5E">Up to 20 files</text>
+
+<!-- extraction -->
+<rect x="236" y="330" width="424" height="326" rx="12" fill="#E5F0F9" stroke="#C3DCEE" stroke-width="1.2"/>
+<text x="254" y="350" class="lab" font-size="12">EXTRACTION &amp; OCR</text>
+<path d="M200 500H222M222 387V614M222 387H254M222 500H254M222 614H254" class="ln" marker-end="url(#ar)"/>
+<path d="M222 387H254" class="ln" marker-end="url(#ar)"/><path d="M222 614H254" class="ln" marker-end="url(#ar)"/>
+
+<rect x="256" y="362" width="386" height="50" rx="9" class="box"/>
+<use href="#i-geom" x="270" y="372" width="30" height="30" class="ic"/>
+<text x="314" y="383" class="t" font-size="15">Page structure</text><text x="314" y="401" class="xs">PyMuPDF · Word/PowerPoint XML</text>
+
+<rect x="256" y="426" width="386" height="150" rx="9" class="box" fill="#F7FCFF"/>
+<use href="#i-scan" x="270" y="436" width="26" height="26" class="ic"/>
+<text x="306" y="455" class="t" font-size="15.5">Deep Doc Extractor</text>
+<g>
+ <rect x="268" y="470" width="114" height="94" rx="8" class="chip"/>
+ <use href="#i-text" x="311" y="478" width="28" height="28" class="ic"/>
+ <text x="325" y="528" text-anchor="middle" class="t" font-size="13.5">Text</text><text x="325" y="546" text-anchor="middle" class="xs">pdfplumber</text>
+ <rect x="392" y="470" width="114" height="94" rx="8" class="chip"/>
+ <use href="#i-table" x="435" y="478" width="28" height="28" class="ic"/>
+ <text x="449" y="528" text-anchor="middle" class="t" font-size="13.5">Tables</text><text x="449" y="546" text-anchor="middle" class="xs">Docling · GPU</text>
+ <rect x="516" y="470" width="114" height="94" rx="8" class="chip"/>
+ <use href="#i-image" x="559" y="478" width="28" height="28" class="ic"/>
+ <text x="573" y="528" text-anchor="middle" class="t" font-size="13.5">Figures</text><text x="573" y="546" text-anchor="middle" class="xs">Image regions</text>
+</g>
+
+<rect x="256" y="590" width="386" height="50" rx="9" class="box"/>
+<use href="#i-scan" x="270" y="600" width="30" height="30" class="ic"/>
+<text x="314" y="611" class="t" font-size="15">PaddleOCR</text><text x="314" y="629" class="xs">+ Tesseract · Scans · 11 languages</text>
+
+<path d="M642 387H676V614H642M642 500H676M676 510H704" class="ln"/>
+<path d="M676 510H704" class="ln" marker-end="url(#ar)"/>
+
+<!-- IR -->
+<rect x="706" y="420" width="176" height="182" rx="10" class="box"/>
+<text x="794" y="448" text-anchor="middle" class="t">TransformX IR</text>
+<g transform="translate(756 462)">
+ <path d="M2 0H52L74 22V82H2z" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M52 0V22H74" fill="#DCEBF6" stroke="#0B2A4A" stroke-width="2.2" stroke-linejoin="round"/>
+ <text x="38" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#0A7BC2">{ }</text>
+ <rect x="-4" y="56" width="84" height="22" rx="3" fill="#0A7BC2"/>
+ <text x="38" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">JSON</text>
+</g>
+<text x="794" y="568" text-anchor="middle" class="s" fill="#0B2A4A">Text · Regions</text>
+<text x="794" y="587" text-anchor="middle" class="xs">Context · Provenance</text>
+
+<!-- transformation -->
+<rect x="926" y="330" width="344" height="326" rx="12" fill="#DCEAF6" stroke="#B9D4EA" stroke-width="1.2"/>
+<text x="944" y="350" class="lab" font-size="12">TRANSFORMATION</text>
+<path d="M882 510H906V421H944M906 510V590H944" class="ln"/>
+<path d="M906 421H944" class="ln" marker-end="url(#ar)"/><path d="M906 590H944" class="ln" marker-end="url(#ar)"/>
+<text x="886" y="414" class="xs" font-size="10" fill="#1F7FBF">Context</text>
+<text x="909" y="604" class="xs" font-size="9.5" fill="#1F7FBF">Regions</text>
+
+<rect x="946" y="362" width="306" height="118" rx="9" class="box"/>
+<rect x="958" y="372" width="42" height="42" rx="10" fill="#0A7BC2"/><use href="#i-translate" x="965" y="379" width="28" height="28" class="icw"/>
+<text x="1012" y="390" class="t">Translation</text><text x="1012" y="409" class="xs">TranslateGemma 12B · 27B optional</text>
+<g>
+ <rect x="958" y="428" width="92" height="38" rx="8" class="chip"/><use href="#i-book" x="966" y="437" width="20" height="20" class="ic"/><text x="991" y="452" class="xs" font-weight="600" fill="#0B2A4A">Glossary</text>
+ <rect x="1056" y="428" width="86" height="38" rx="8" class="chip"/><use href="#i-shieldok" x="1064" y="437" width="20" height="20" class="ic"/><text x="1089" y="452" class="xs" font-weight="600" fill="#0B2A4A">Checks</text>
+ <rect x="1148" y="428" width="96" height="38" rx="8" class="chip"/><use href="#i-retry" x="1156" y="437" width="20" height="20" class="ic"/><text x="1181" y="452" class="xs" font-weight="600" fill="#0B2A4A">2nd model</text>
+</g>
+<path d="M1100 542V484" class="ln" marker-end="url(#ar)"/>
+<text x="1110" y="518" class="xs" font-size="10.5" fill="#1F7FBF">Combined</text>
+
+<rect x="946" y="542" width="306" height="98" rx="9" class="box"/>
+<rect x="958" y="554" width="42" height="42" rx="10" fill="#0A7BC2"/><use href="#i-pii" x="965" y="561" width="28" height="28" class="icw"/>
+<text x="1012" y="572" class="t">PII redaction</text><text x="1012" y="591" class="xs">Qwen 3.5 9B FP8 + rules</text><text x="1012" y="609" class="xs">Exact source spans</text>
+
+<!-- reconstruction / checks / output -->
+<path d="M1252 405H1308" class="ln" marker-end="url(#ar)"/>
+<rect x="1310" y="340" width="230" height="140" rx="10" class="box"/>
+<rect x="1322" y="351" width="40" height="40" rx="10" class="tile"/><use href="#i-layers" x="1328" y="357" width="28" height="28" class="ic"/>
+<text x="1372" y="368" class="t">Reconstruction</text><text x="1372" y="386" class="xs">BabelDOC · Office in place</text>
+<g>
+ <rect x="1322" y="402" width="47" height="64" rx="7" class="chip"/><use href="#i-table" x="1334" y="409" width="23" height="23" class="ic"/><text x="1345.5" y="452" text-anchor="middle" class="xs" font-size="10">Tables</text>
+ <rect x="1375" y="402" width="47" height="64" rx="7" class="chip"/><use href="#i-lines" x="1387" y="409" width="23" height="23" class="ic"/><text x="1398.5" y="452" text-anchor="middle" class="xs" font-size="10">Lines</text>
+ <rect x="1428" y="402" width="47" height="64" rx="7" class="chip"/><use href="#i-scan" x="1440" y="409" width="23" height="23" class="ic"/><text x="1451.5" y="452" text-anchor="middle" class="xs" font-size="10">Scans</text>
+ <rect x="1481" y="402" width="47" height="64" rx="7" class="chip"/><use href="#i-font" x="1493" y="409" width="23" height="23" class="ic"/><text x="1504.5" y="452" text-anchor="middle" class="xs" font-size="10">Fonts</text>
+</g>
+<path d="M1425 480V496" class="ln" marker-end="url(#ar)"/>
+<rect x="1310" y="498" width="230" height="50" rx="10" class="box"/>
+<use href="#i-check" x="1324" y="508" width="30" height="30" class="ic"/>
+<text x="1364" y="519" class="t" font-size="15">Output checks</text><text x="1364" y="537" class="xs">Numbers · Privacy re-read</text>
+<path d="M1252 600H1284V523H1308" class="ln" marker-end="url(#ar)"/>
+<text transform="translate(1279 562) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#1F7FBF">PII only</text>
+<path d="M1425 548V564" class="ln" marker-end="url(#ar)"/>
+<rect x="1310" y="566" width="230" height="90" rx="10" class="box"/>
+<g transform="translate(1324 576)">
+ <path d="M2 0H36L52 16V66H2z" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M36 0V16H52" fill="#DCEBF6" stroke="#0B2A4A" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M10 22H42M10 30H42M10 38H32" stroke="#7FB6DC" stroke-width="2.4" stroke-linecap="round"/>
+ <rect x="-4" y="44" width="34" height="16" rx="2.5" fill="#0A7BC2"/><text x="13" y="56.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">PDF</text>
+ <circle cx="46" cy="58" r="12" fill="#0E8F7E" stroke="#fff" stroke-width="2"/>
+ <path d="M46 51.5V63M41.5 59l4.5 4.5 4.5-4.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1392" y="592" class="lab" font-size="13">OUTPUT</text>
+<text x="1392" y="614" class="t" font-size="14.5">Transformed file</text>
+<text x="1392" y="633" class="xs">Same format · Download</text>
+<path d="M1540 611H1553V256H1544" class="ln" marker-end="url(#ar)"/>
+<text transform="translate(1549 330) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#1F7FBF">Result</text>
+
+<!-- warm services -->
+<path d="M448 672V660" class="ln dash" marker-end="url(#ar)"/>
+<path d="M1098 672V660" class="ln dash" marker-end="url(#ar)"/>
+<rect x="236" y="672" width="1304" height="68" rx="12" fill="#FFFFFF" stroke="#2F8FCB" stroke-width="1.4" stroke-dasharray="6 4"/>
+<use href="#i-zap" x="250" y="678" width="16" height="16" class="ic"/>
+<text x="270" y="691" class="lab" font-size="11">ALWAYS-WARM GPU SERVICES</text>
+<g>
+ <rect x="250" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-translate" x="258" y="706" width="20" height="20" class="ic"/>
+ <text x="284" y="714" class="xs" font-weight="700" fill="#0B2A4A">TranslateGemma 12B</text><text x="284" y="728" class="xs" font-size="10">vLLM</text>
+ <rect x="508" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-pii" x="516" y="706" width="20" height="20" class="ic"/>
+ <text x="542" y="714" class="xs" font-weight="700" fill="#0B2A4A">Qwen 3.5 9B FP8</text><text x="542" y="728" class="xs" font-size="10">vLLM · PII + 2nd model</text>
+ <rect x="766" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-table" x="774" y="706" width="20" height="20" class="ic"/>
+ <text x="800" y="714" class="xs" font-weight="700" fill="#0B2A4A">Docling tables</text><text x="800" y="728" class="xs" font-size="10">Shared service</text>
+ <rect x="1024" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-layers" x="1032" y="706" width="20" height="20" class="ic"/>
+ <text x="1058" y="714" class="xs" font-weight="700" fill="#0B2A4A">Layout model</text><text x="1058" y="728" class="xs" font-size="10">Shared service</text>
+ <rect x="1282" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-scan" x="1290" y="706" width="20" height="20" class="ic"/>
+ <text x="1316" y="714" class="xs" font-weight="700" fill="#0B2A4A">PaddleOCR</text><text x="1316" y="728" class="xs" font-size="10">Preloaded · CPU fallback</text>
+</g>
+
+
+<!-- evaluation -->
+<text x="60" y="784" class="lab">ARTIFACTS &amp; EVALUATION</text>
+<path d="M595 752V796" class="ln" marker-end="url(#ar)"/>
+<path d="M985 752V796" class="ln" marker-end="url(#ar)"/>
+
+<rect x="60" y="798" width="320" height="78" rx="10" class="box"/>
+<rect x="74" y="815" width="44" height="44" rx="10" class="tile"/><use href="#i-globe" x="82" y="823" width="28" height="28" class="ic"/>
+<text x="132" y="831" class="t">Test data</text><text x="132" y="851" class="s">Fresh sets · WMT24++ · 11 languages</text>
+<text x="132" y="868" class="xs">1,300 jobs · 76,000 segments</text>
+<path d="M380 837H426" class="ln" marker-end="url(#ar)"/>
+
+<rect x="430" y="798" width="330" height="78" rx="10" class="box"/>
+<rect x="444" y="815" width="44" height="44" rx="10" class="tile"/><use href="#i-folder" x="452" y="823" width="28" height="28" class="ic"/>
+<text x="502" y="831" class="t">Run artifacts</text><text x="502" y="851" class="s">IR · OCR · Logs · Metrics</text>
+<path d="M760 837H806" class="ln" marker-end="url(#ar)"/>
+
+<rect x="810" y="798" width="350" height="78" rx="10" class="box"/>
+<rect x="824" y="815" width="44" height="44" rx="10" class="tile"/><use href="#i-chart" x="832" y="823" width="28" height="28" class="ic"/>
+<text x="882" y="831" class="t">Independent evaluation</text><text x="882" y="851" class="s">COMET · MetricX · CER · PII · Layout</text>
+<text x="882" y="868" class="xs">Load test · Before/after runs</text>
+<path d="M1162 837H1206" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+
+<rect x="1210" y="798" width="330" height="78" rx="10" class="box"/>
+<rect x="1224" y="815" width="44" height="44" rx="10" class="tile"/><use href="#i-compare" x="1232" y="823" width="28" height="28" class="ic"/>
+<text x="1282" y="831" class="t">Human review</text><text x="1282" y="851" class="s">Compare · Annotate</text>
+
+<!-- final evaluation results -->
+<text x="60" y="902" class="lab">v1.0 RESULTS · 3 DEC 2026</text>
+<rect x="60" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="74" y="929" class="xs" font-weight="700" fill="#0B2A4A">Business documents</text><text x="74" y="948" class="xs">420 files · 3 sets</text><text x="334" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">COMET 0.92</text>
+<rect x="359" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="373" y="929" class="xs" font-weight="700" fill="#0B2A4A">Real text (WMT24++)</text><text x="373" y="948" class="xs">19,200 segments</text><text x="633" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">COMET 0.82</text>
+<rect x="658" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="672" y="929" class="xs" font-weight="700" fill="#0B2A4A">Scanned pages</text><text x="672" y="948" class="xs">33 scans · 11 languages</text><text x="932" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">0.7% errors</text>
+<rect x="957" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="971" y="929" class="xs" font-weight="700" fill="#0B2A4A">Personal data</text><text x="971" y="948" class="xs">3,102 values</text><text x="1231" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">99.9% found</text>
+<rect x="1256" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="1270" y="929" class="xs" font-weight="700" fill="#0B2A4A">10 users at once</text><text x="1270" y="948" class="xs">Website 10 ms</text><text x="1530" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">All correct</text>
+</svg>
