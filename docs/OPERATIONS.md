@@ -165,7 +165,10 @@ ssh -L 8080:localhost:8080 user@<server>      # then open http://localhost:8080
 
 ### Password or PIN
 
-The website can ask for one password or PIN, shared by everyone who may use it. Set it on the server:
+The website can ask for one password or PIN, shared by everyone who may use it. **Without one, there
+is no sign-in page**: the website opens straight to the upload screen. That is safe only while the
+website is reached through the SSH tunnel (it listens on `127.0.0.1` alone); set a password or PIN
+before opening it to anyone else. Set it on the server:
 
 ```bash
 python3 tools/service/site_access.py set       # asks twice, never shows it; at least 6 characters
