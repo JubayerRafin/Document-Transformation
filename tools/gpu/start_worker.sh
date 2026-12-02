@@ -146,10 +146,10 @@ if [ "${TRANSFORMX_HIGH_QUALITY:-auto}" != off ] && [ -x "$vllm" ] && [ -f "$hq_
   if ! curl -fsS http://127.0.0.1:8011/v1/models >/dev/null 2>&1; then
     # A model Ollama holds (8 GB) left too little room twice (2026-11-24): unload it first. With the
     # two default servers asleep about 4.7 of 44 GiB stay in use on an L40S.
-    curl -fsS http://127.0.0.1:11434/api/ps 2>/dev/null | python3 -c 'import json,sys
+    [ "$has_ollama" = 1 ] && { curl -fsS http://127.0.0.1:11434/api/ps 2>/dev/null | python3 -c 'import json,sys
 for m in json.load(sys.stdin).get("models",[]): print(m["name"])' 2>/dev/null | while read -r loaded; do
       curl -fsS http://127.0.0.1:11434/api/generate -d "{\"model\":\"$loaded\",\"keep_alive\":0}" >/dev/null 2>&1 || true
-    done
+    done; } || true
     for server in ${plain//,/ }; do curl -fsS -X POST "$server/sleep?level=1" >/dev/null 2>&1 || true; done
     nohup env PATH="$(dirname "$vllm"):$PATH" VLLM_SERVER_DEV_MODE=1 "$vllm" serve "$hq_model" --served-model-name "translategemma:27b" \
       --host 127.0.0.1 --port 8011 --quantization fp8 --max-model-len 4096 --max-num-seqs 16 --enable-prefix-caching \
@@ -190,11 +190,13 @@ if [ -n "${TRANSFORMX_PII_ENDPOINT:-}" ] && [ -n "${TRANSFORMX_TRANSLATION_ENDPO
   # is unloaded after 5 minutes instead of holding GPU memory for good. A copy left loaded took
   # 8 GB and six scanned pages failed with MemoryError (2026-11-24).
   export TRANSFORMX_OLLAMA_KEEP_ALIVE=5m
-  curl -fsS http://127.0.0.1:11434/api/ps 2>/dev/null | python3 -c 'import json,sys
+  # Without Ollama (the Docker image) there is nothing to unload; a failed request must not stop this
+  # script (set -e with pipefail stopped every start of the image here, 2026-12-03).
+  [ "$has_ollama" = 1 ] && { curl -fsS http://127.0.0.1:11434/api/ps 2>/dev/null | python3 -c 'import json,sys
 for m in json.load(sys.stdin).get("models",[]): print(m["name"])' 2>/dev/null | while read -r loaded; do
     curl -fsS http://127.0.0.1:11434/api/generate -d "{\"model\":\"$loaded\",\"keep_alive\":0}" >/dev/null 2>&1 \
       && echo "Unloaded $loaded from Ollama (models are served by vLLM)."
-  done
+  done; } || true
 fi
 
 if [ "$has_ollama" = 0 ] && { [ -z "${TRANSFORMX_PII_ENDPOINT:-}" ] || [ -z "${TRANSFORMX_TRANSLATION_ENDPOINT:-}" ]; }; then
