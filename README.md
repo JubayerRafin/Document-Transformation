@@ -68,10 +68,8 @@ applied to every new translation.
 ## How it works
 
 ```
-Browser ──> Cloudflare Worker (cloud/) ──> Supabase (jobs, files, accounts)
-                                                 ^
-                                                 | claims jobs over HTTPS
-                                       GPU server: tools/service/cloud_worker.py
+Browser ──(SSH tunnel, or the company network with a password)──> GPU server, port 8080
+                                       tools/service/local_server.py: website, API, job queue
                                          ├─ Deep Doc Extractor (Docling, pdfplumber, Camelot)
                                          ├─ PaddleOCR for scanned pages and figures
                                          ├─ vLLM: TranslateGemma 12B (translation)
@@ -91,8 +89,9 @@ Browser ──> Cloudflare Worker (cloud/) ──> Supabase (jobs, files, accoun
 4. **Review.** Every result carries warnings and a review list. Generated output is a draft for a
    person to check, not an approved translation or a guarantee that all PII was found.
 
-The website never runs the Python engine. All document processing happens on the GPU server the
-user registers, and documents stay in that user's private storage.
+Everything runs on one GPU server: the website, the job queue and the models. There is no outside
+service, database or account system; uploads and results are files in `runs/local/` on that server.
+Optionally the website asks for one password or PIN shared by everyone who may use it.
 
 The engine itself has no database, accounts or hosting dependency. For an internal deployment it
 runs behind its own small HTTP API (`tools/service/engine_server.py`), with model servers that can be
@@ -107,9 +106,10 @@ limitations](docs/SECURITY_AND_LIMITATIONS.md).
 | Path | Contents |
 |---|---|
 | `frontend/` | Customer web app (Next.js static export, React, TypeScript, Tailwind) |
-| `cloud/` | Cloudflare Worker API and static site |
-| `supabase/` | Database migrations, roles and storage rules |
-| `tools/service/cloud_worker.py` | GPU server agent: claims jobs and runs the engine |
+| `frontend/review/` | Full-screen comparison and manual redaction editor |
+| `tools/service/local_server.py` | The website's server: API, job queue and engine on the GPU server |
+| `tools/service/site_access.py` | The website's password or PIN |
+| `tools/service/cloud_worker.py` | The job runner `local_server.py` uses (one job, start to finish) |
 | `tools/service/engine_server.py` | Standalone engine HTTP API (no database or accounts) |
 | `tools/gpu/` | Server setup and start scripts |
 | `extraction/` | Deep Doc Extractor integration and the shared IR |
@@ -158,13 +158,11 @@ bash tools/gpu/start_site.sh
 The script starts the model servers (sized for the card), the website with its engine on port 8080,
 and a watchdog that starts again whatever stops. It is safe to run again; anything already running
 is left alone. Open the website through an SSH tunnel (`ssh -L 8080:localhost:8080 user@<server>`,
-then http://localhost:8080), or set `TRANSFORMX_PASSWORD` and `TRANSFORMX_HOST` to open it on the
-company network. `bash tools/gpu/stop_site.sh` stops it for maintenance; after an update,
+then http://localhost:8080), or set a password or PIN (`python3 tools/service/site_access.py set`)
+and `TRANSFORMX_HOST` to open it on the company network. `bash tools/gpu/stop_site.sh` stops it for maintenance; after an update,
 `bash tools/gpu/start_site.sh --restart` loads the new code. Starting at boot, updating, logs,
 backups and troubleshooting: **[operations guide](docs/OPERATIONS.md)**.
 
-The older hosted mode (a website elsewhere and a GPU worker that registers with it,
-`tools/gpu/start_worker.sh`) still works; see [private GPU workers](docs/PRIVATE_GPU_WORKERS.md).
 `bash tools/gpu/start_worker.sh --servers-only` starts only the model servers, for the
 [engine service](docs/ENGINE_SERVICE.md). All of these read `configs/transformx.toml` when it exists;
 a model server set there to another machine is used instead of starting the local one.
@@ -185,8 +183,9 @@ cached translations); details in [engine, adapters and configuration](docs/ENGIN
 | 50-page printer manual into Korean | — | 313 s (6.3 s/page) |
 | 200-page document (25 scanned pages) into Korean, beside another job | — | 52 min |
 
-The website accepts up to 200 pages and 50 MB. A job may run 60 minutes, plus 30 s for every page
-beyond 100 (configurable).
+The website accepts up to 1,000 pages and 100 MB per file (`TRANSFORMX_MAX_PAGES`,
+`TRANSFORMX_SERVICE_MAX_MB`); the longest documents tested are a 250-page PDF (4.9 s/page) and a
+302-page manual. A job may run 60 minutes, plus 30 s for every page beyond 100 (configurable).
 
 ## Website development
 
@@ -194,16 +193,15 @@ Node 20 or newer.
 
 ```sh
 npm --prefix frontend ci
-npm --prefix cloud ci
 npm --prefix frontend run typecheck
-npm --prefix frontend test
-npm --prefix cloud test          # builds the site, then tests the Worker
-npm --prefix cloud run dev       # local preview
+npm --prefix frontend test       # website and review editor tests
+npm --prefix frontend run build  # frontend/out, served by tools/service/local_server.py
+python tools/service/local_server.py --fake-engine --port 8199   # try it without a GPU
 ```
 
-`npm --prefix cloud run deploy` runs all checks and publishes the site to Cloudflare. First-time
-Cloudflare and Supabase setup is in [cloud setup](docs/CLOUD_SETUP.md); apply the migrations in
-`supabase/migrations/` in date order.
+`--fake-engine` runs the website with a test engine that returns a copy of each upload, so pages
+and job handling can be tried on any computer (FastAPI and uvicorn needed:
+`pip install -r requirements-backend.txt`).
 
 ## Python environments
 
@@ -228,8 +226,8 @@ The tests use synthetic documents and fake model servers, so they run without a 
 need the BabelDOC or PaddleOCR environment, a GPU, Microsoft Office or LibreOffice, or saved
 experiment results (`experiments/`, not in Git) are skipped where those are missing.
 
-GitHub Actions (`.github/workflows/tests.yml`) runs the engine tests, the website's type check and
-tests, and the site API tests on every pull request and on `main`.
+GitHub Actions (`.github/workflows/tests.yml`) runs the engine and website-server tests, the
+website's type check and tests, and the review editor tests on every pull request and on `main`.
 
 To test many documents on a GPU server (generated corpus, output checker, summary report), see
 [testing many documents](docs/ENGINE_SERVICE.md#testing-many-documents).

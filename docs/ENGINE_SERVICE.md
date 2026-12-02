@@ -18,7 +18,7 @@ replace everything around it (sign-in, storage, web front end) without changing 
 
 | Adapter | File | Use |
 |---|---|---|
-| Site worker | `tools/service/cloud_worker.py` | Claims jobs from the hosted website (Cloudflare + Supabase), uploads results back. |
+| Website | `tools/service/local_server.py` (job runner `tools/service/cloud_worker.py`) | The website on the GPU server: its queue runs each upload as a job. |
 | Engine service | `tools/service/engine_server.py` | Standalone HTTP API with no database or accounts, for internal deployments (for example Docker). |
 | Test harness | `evaluation/pii/pod_samples.py` | Runs a folder of PDFs with the same settings, for regression and speed tests. |
 

@@ -12,7 +12,7 @@ export type GlossarySummary = {
   terms: number;
   updated: number;
 };
-// Matches the server and engine limits (cloud/src/index.mjs glossaryEntries).
+// Matches the server and engine limits (tools/service/local_server.py glossary_entries).
 export const GLOSSARY_LIMIT = 100;
 export const TERM_LIMIT = 200;
 

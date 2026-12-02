@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {webcrypto} from 'node:crypto';
-const require=createRequire(new URL('../../frontend/package.json',import.meta.url));
+const require=createRequire(new URL('../package.json',import.meta.url));
 const {JSDOM}=require('jsdom');
-const html=readFileSync(new URL('../ui/redaction-review.html',import.meta.url),'utf8');
-const script=readFileSync(new URL('../ui/redaction-review.mjs',import.meta.url),'utf8').replace("import {getDocument,GlobalWorkerOptions} from '/pdfjs/pdf.mjs';",'const {getDocument,GlobalWorkerOptions}=window.fixturePdf;');
+const html=readFileSync(new URL('../review/redaction-review.html',import.meta.url),'utf8');
+const script=readFileSync(new URL('../review/redaction-review.mjs',import.meta.url),'utf8').replace("import {getDocument,GlobalWorkerOptions} from '/pdfjs/pdf.mjs';",'const {getDocument,GlobalWorkerOptions}=window.fixturePdf;');
 const id='11111111-1111-4111-8111-111111111111';
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture({conflict=false,finalized=false,failed=false,wrongHash=false,worker=true,comparison=false,role='customer',queue=null,why=null}={}){

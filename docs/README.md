@@ -1,48 +1,42 @@
 # Documentation
 
-Start with [the repository layout](REPOSITORY_LAYOUT.md). Guides are grouped here
-without relocating referenced files or changing existing commands.
+New here? Read the root [README](../README.md), then the [handover summary](HANDOVER.md).
 
-## Product and deployment
+## Running TransformX
 
-- [Engine, adapters and configuration](ENGINE_SERVICE.md): engine service API, every setting, OCR languages, mass testing, speed.
+- [Handover summary](HANDOVER.md): what TransformX does, the final measurements, what the company
+  decides, known limits.
+- [Operations guide](OPERATIONS.md): install, start at boot, stop, update, password or PIN, watchdog,
+  backups, troubleshooting.
+- [Docker](DOCKER.md): run it as a container on a GPU server.
+- [RunPod quick start](RUNPOD_QUICKSTART.md): a rented GPU pod, opened from VS Code.
 - [Security notes and known limitations](SECURITY_AND_LIMITATIONS.md).
-- [Customer frontend](CUSTOMER_FRONTEND.md): Next export, publishing and checks.
-- [Cloud setup](CLOUD_SETUP.md): initial Cloudflare/Supabase setup procedure; inspect current deployment records separately.
-- [Private processing workers](PRIVATE_GPU_WORKERS.md): ownership, registration and job routing.
-- [Server execution](SERVER_EXECUTION.txt): full Python processing on a connected server.
-- [Configuration examples](../configs/README.md): public templates versus private host settings.
-- [Prototype capabilities and limits](PROTOTYPE_IMPLEMENTATION_STATUS.md).
+- [Engine, adapters and configuration](ENGINE_SERVICE.md): every setting, translation model
+  options, the engine service API, OCR languages, mass testing, speed.
+- [Configuration examples](../configs/README.md).
+- [Repository layout](REPOSITORY_LAYOUT.md).
 
-## Engine and quality
+## How the engine works
 
-- [Code map](CODE_MAP.txt): engine module responsibilities; includes earlier handoff context.
-- [Transformation milestones](TRANSFORMATION_MILESTONES.md).
-- [Deep Doc / extraction lab](EXTRACTION_LAB_GUIDE.md).
-- [PaddleOCR setup](PADDLEOCR.md) and [raster policy](OCR_RASTER_POLICY.txt).
-- [Detailed evaluation](DETAILED_EVALUATION.md) and [GPU dataset evaluation](GPU_DATASET_EVALUATION.md).
 - [PII detection](PII_DETECTION.md), [manual redaction](MANUAL_REDACTION.md) and
   [value-only redaction](VALUE_ONLY_REDACTION.md).
-- [PII handoff](PII_HANDOFF.txt): earlier teammate handoff, not evidence of present deployment status.
-- [Quality hardening](QUALITY_HARDENING_PLAN.txt).
-- [Prediction format](PREDICTION_FORMAT.md), [evaluation contract](EVALUATION.md) and [validation](VALIDATION.md).
+- [PaddleOCR setup](PADDLEOCR.md) and [raster policy](OCR_RASTER_POLICY.txt).
 - [BabelDOC sources](BABELDOC_SOURCES.md).
 
-## Performance
+## Evaluation
 
-- [Runtime investigation](RUNTIME_OPTIMIZATION.txt).
-- [Controlled experiments](PERFORMANCE_EXPERIMENTS.txt).
-- [Persistent OCR and fresh-result experiments](OCR_SESSION_EXPERIMENT.txt).
+- [Evaluation contract](EVALUATION.md), [prediction format](PREDICTION_FORMAT.md) and
+  [validation](VALIDATION.md).
+- [Detailed evaluation](DETAILED_EVALUATION.md) and [GPU dataset evaluation](GPU_DATASET_EVALUATION.md).
+- [Load test](LOAD_TEST.md): several people using the website at once.
+- [Runtime investigation](RUNTIME_OPTIMIZATION.txt), [controlled experiments](PERFORMANCE_EXPERIMENTS.txt)
+  and [persistent OCR experiments](OCR_SESSION_EXPERIMENT.txt).
 
-Actual results live in local ignored evidence folders. Published source does not
-contain worker tokens, model weights or private document outputs. Report hardware,
-cache state and timing scope when quoting performance; generated PDFs are not
-human-approved results.
+Generated PDFs are drafts, not human-approved results. When quoting speed, report the hardware,
+cache state and what the time covers.
 
-## Historical guides
+## Archive
 
-[Architecture](ARCHITECTURE.md), [team start](TEAM_START.md),
-[milestone 1](MILESTONE_1_STATUS.md), [backend handoff](BACKEND_HANDOFF.txt),
-the root `BABELDOC_REPORT.md`, and [archived Streamlit guide](archive/STREAMLIT_GUIDE.md)
-describe earlier milestones. Use the current root README and implementation for
-the current architecture.
+[`archive/`](archive/) keeps the guides of earlier stages for reference: the hosted website
+(Cloudflare and Supabase) and its private GPU workers, the Streamlit prototype, the extraction lab,
+milestone reports and teammate handoffs. They no longer describe how TransformX runs.

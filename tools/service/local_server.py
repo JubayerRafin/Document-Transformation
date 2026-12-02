@@ -83,7 +83,7 @@ def default_profile():
 
 
 def check_options(raw):
-    """The website's job options, checked like the hosted API did (cloud/src/index.mjs options())."""
+    """The website's job options, checked as the earlier hosted API did."""
     if not isinstance(raw, dict):
         raise Fault('INVALID_OPTIONS')
     if set(raw) - OPTION_KEYS:
@@ -152,7 +152,7 @@ def result_name(filename, operation):
 
 
 def redaction_regions(value, allow_empty=True):
-    """Boxes drawn in the review editor, as page fractions (cloud/src/manual-redaction.mjs regions())."""
+    """Boxes drawn in the review editor, as page fractions."""
     if not isinstance(value, list) or len(value) > 500 or (not allow_empty and not value):
         raise Fault('INVALID_REDACTION_REGIONS')
     out = []
@@ -772,7 +772,7 @@ def create_app(store, engine, site_dir, password='', access=None):
         return {'url': f'/v1/jobs/{job_id}/artifacts/{artifact_id}/content'}
 
     # The review editor (redaction-review.html): a draft of boxes over a finished result, saved as it
-    # is edited and then run as a manual_redaction job (cloud/src/manual-redaction.mjs).
+    # is edited and then run as a manual_redaction job.
     def describe(d):
         o = d['options']
         return {'job_id': d['id'], 'status': d['status'], 'revision': d['revision'], 'regions': o['regions'],

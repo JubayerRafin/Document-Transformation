@@ -10,10 +10,6 @@ evaluation-results/
 .streamlit/secrets.toml
 configs/*.local.json
 configs/transformx.toml
-cloud/.dev.vars
-cloud/node_modules/
-cloud/.wrangler/
-cloud/public/
 *.worker.local.json
 frontend/node_modules/
 frontend/.next/
@@ -21,8 +17,6 @@ frontend/out/
 frontend/*.tsbuildinfo
 output/playwright/
 
-# Generated customer frontend CSP hashes (rebuilt before cloud tests/deploy)
-cloud/generated/
 
 # Local evidence and scratch work. Existing tracked evidence is migrated out of
 # the index on the organization branch, while its files and history are retained.

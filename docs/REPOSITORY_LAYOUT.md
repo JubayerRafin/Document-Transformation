@@ -3,12 +3,8 @@
 ## Active source
 
 ```text
-frontend/                    Customer Next.js/TypeScript application
-cloud/
-  src/                       Hosted Cloudflare API
-  ui/                        Manual redaction editor
-  test/                      Worker, API and asset tests
-supabase/migrations/         Hosted PostgreSQL schema and access policies
+frontend/                    The website (Next.js/TypeScript, built to frontend/out)
+  review/                    Full-screen comparison and manual redaction editor
 backend/                     Separate local FastAPI service and engine adapter
 backend/static/              Local FastAPI app's own pages (local Studio)
 transformation/
@@ -27,7 +23,8 @@ extraction/                  Shared IR and extraction adapters
 evaluation/                  Evaluation contracts, earlier extraction metrics, PII test set (pii/)
                              and mass testing (robustness/: corpus generator, output checker, report)
 tools/
-  service/                   Hosted agent, web builders and packaging helpers
+  service/                   The website's server (local_server.py), its password (site_access.py),
+                             the job runner (cloud_worker.py) and the engine service
   ocr/                       OCR models, private serial service and diagnostics
   evaluation/                Saved-run evaluation and benchmark tools
   gpu/                       Server setup, start and restart scripts
@@ -41,13 +38,15 @@ configs/                     Example configs (transformx.example.toml: the setti
 config/                      Earlier extraction/evaluation defaults
 docs/                        Setup, module maps, evaluation and design decisions
 samples/, references/        Existing deliberate evaluation fixtures
-.github/workflows/tests.yml  CI: engine tests, website type check and tests, site API tests
+Dockerfile, docker/          The container image (docs/DOCKER.md)
+.github/workflows/tests.yml  CI: engine tests, website type check and tests, review editor tests
 ```
 
 `transform_app.py` starts Streamlit. `app.py` and `main.py` serve the earlier
 extraction lab. Windows launchers remain at the root so existing shortcuts work.
 `backend_examples/` contains an earlier proposed adapter/contract; the active API
-implementation is in `backend/` and `cloud/src/`.
+is `tools/service/local_server.py`. The hosted version (Cloudflare and Supabase) was removed in
+December 2026; it is in the Git history and the `v1-hosted` tag.
 
 ## Local-only data
 
@@ -59,7 +58,7 @@ implementation is in `backend/` and `cloud/src/`.
 | `.venv*/`, model/cache folders | Machine-installed dependencies and models |
 | `.local/` | Organization audit and other local working records |
 | `.chart-data-*/`, `Microsoft/` | Local chart scratch data / copied runtime support files |
-| `frontend/.next/`, `frontend/out/`, `cloud/public/`, `cloud/generated/` | Rebuilt web outputs |
+| `frontend/.next/`, `frontend/out/` | Rebuilt web outputs |
 
 These paths stay on disk and remain readable at their existing locations. The
 organization branch removes formerly tracked generated evidence from the Git

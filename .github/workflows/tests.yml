@@ -1,7 +1,7 @@
 name: Tests
 
-# Unit tests on every pull request and on main: the engine (Python), the website (Next.js) and
-# the site API (Cloudflare Worker). GPU, model-server and BabelDOC tests skip here; run those on a
+# Unit tests on every pull request and on main: the engine and the website's server (Python) and
+# the website itself (Next.js, and the full-screen review editor). GPU, model-server and BabelDOC tests skip here; run those on a
 # GPU server (docs/ENGINE_SERVICE.md, "Testing many documents").
 on:
   push:
@@ -51,25 +51,5 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit -p .
       - run: npx vitest run
+      - run: node --test test/review-editor.test.mjs
 
-  site-api:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cloud
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            cloud/package-lock.json
-            frontend/package-lock.json
-      - uses: actions/setup-python@v5   # the build copies assets with a small Python script
-        with:
-          python-version: '3.12'
-      # npm test builds the website first (pretest), so its packages are needed too.
-      - run: npm ci --prefix ../frontend
-      - run: npm ci
-      - run: npm test

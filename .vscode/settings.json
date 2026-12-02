@@ -15,11 +15,7 @@
     "review-output": true,
     "frontend/node_modules": true,
     "frontend/.next": true,
-    "frontend/out": true,
-    "cloud/node_modules": true,
-    "cloud/.wrangler": true,
-    "cloud/generated": true,
-    "cloud/public": true
+    "frontend/out": true
   },
   "search.exclude": {
     "**/.venv*/**": true,
@@ -35,9 +31,6 @@
     ".chart-data-*/**": true,
     "Microsoft/**": true,
     "frontend/.next/**": true,
-    "frontend/out/**": true,
-    "cloud/.wrangler/**": true,
-    "cloud/generated/**": true,
-    "cloud/public/**": true
+    "frontend/out/**": true
   }
 }

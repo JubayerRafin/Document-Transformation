@@ -110,7 +110,7 @@ WantedBy=multi-user.target
 ```
 
 then `systemctl daemon-reload && systemctl enable --now transformx`. Settings such as
-`TRANSFORMX_PASSWORD=...` go in `/etc/transformx.env` (readable by root only). This unit has not
+`TRANSFORMX_HOST=0.0.0.0` go in `/etc/transformx.env` (readable by root only). This unit has not
 been tried on a systemd machine yet; check `systemctl status transformx` after the first boot.
 
 On a container host without systemd (RunPod and similar), set the container's start command to
@@ -163,19 +163,40 @@ By default the website listens on `127.0.0.1` only: users reach it through an SS
 ssh -L 8080:localhost:8080 user@<server>      # then open http://localhost:8080
 ```
 
-To open it on the company network instead, set a password and the address to listen on, then
-restart:
+### Password or PIN
+
+The website can ask for one password or PIN, shared by everyone who may use it. Set it on the server:
 
 ```bash
-export TRANSFORMX_PASSWORD='<a long password>'   # every visitor is asked for it (any user name)
+python3 tools/service/site_access.py set       # asks twice, never shows it; at least 6 characters
+python3 tools/service/site_access.py status    # is one set?
+python3 tools/service/site_access.py clear     # remove it
+```
+
+It takes effect at once, without a restart. Visitors then see a sign-in page; **Sign out** is at the
+top right. Good to know:
+
+- Only a salted hash is stored (`/workspace/transformx-password`, readable by root only;
+  `TRANSFORMX_PASSWORD_FILE` moves it). Nobody can read the password back: if it is lost, set a new one.
+- Changing it signs everyone out. A restart of the website also signs everyone out.
+- A sign-in lasts 12 hours (`TRANSFORMX_SESSION_HOURS`).
+- After 5 wrong tries from one address, that address waits 1 minute, then 2, 4, ... up to 15.
+- Everyone who signs in sees all jobs: there are no separate user accounts.
+- Scripts can send the password with HTTP basic authentication (any user name).
+- `TRANSFORMX_PASSWORD=...` in the environment also works and wins over the stored one.
+
+### Opening it on the company network
+
+Set a password first, then the address to listen on, and restart:
+
+```bash
 export TRANSFORMX_HOST=0.0.0.0                   # or the server's own address
 bash tools/gpu/start_site.sh --restart
 ```
 
-`start_site.sh` refuses to listen beyond `127.0.0.1` without a password. Everyone who has the
-password sees all jobs: there are no separate user accounts. The password travels in plain HTTP
-unless a reverse proxy with HTTPS (nginx, Caddy, the company's own) is put in front; use one on
-any network that is not fully trusted.
+`start_site.sh` refuses to listen beyond `127.0.0.1` without a password. The password travels in
+plain HTTP unless a reverse proxy with HTTPS (nginx, Caddy, the company's own) is put in front; use
+one on any network that is not fully trusted.
 
 ## Updating
 
