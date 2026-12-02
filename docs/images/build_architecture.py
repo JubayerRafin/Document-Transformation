@@ -1,15 +1,18 @@
 """TransformX architecture diagram, release v1.0 (3 Dec 2026), in English and Korean.
 
-    python output/architecture/build_v1.py
+    python docs/images/build_architecture.py
 
-Starts from the prototype v2 diagram (TransformX_Architecture_v2.svg, 21 Nov), updates it to what
+then render each SVG to PNG at twice its size, for example with a browser:
+    msedge --headless --force-device-scale-factor=2 --window-size=1600,968 --screenshot=architecture-v1.0-en.png architecture-v1.0-en.svg
+
+Starts from the prototype v2 diagram (architecture-v2-prototype.svg, 21 Nov), updates it to what
 v1.0 is, adds a strip with the final evaluation results, and writes
-TransformX_Architecture_v1.0_EN.svg and TransformX_Architecture_v1.0_KO.svg next to this script.
+architecture-v1.0-en.svg and architecture-v1.0-ko.svg next to this script.
 """
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BASE = (HERE / 'TransformX_Architecture_v2.svg').read_text(encoding='utf-8')
+BASE = (HERE / 'architecture-v2-prototype.svg').read_text(encoding='utf-8')
 
 # Every text of the diagram: v2 English text -> (v1.0 English, v1.0 Korean).
 TEXT = {
@@ -159,7 +162,7 @@ def build(lang):
                      f'<text x="{x + width - 14}" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">{value}</text>')
         x += width + gap
     svg = svg.replace('</svg>', '\n<!-- final evaluation results -->\n' + '\n'.join(strip) + '\n</svg>')
-    out = HERE / f'TransformX_Architecture_v1.0_{lang.upper()}.svg'
+    out = HERE / f'architecture-v1.0-{lang}.svg'
     out.write_text(svg, encoding='utf-8')
     print('wrote', out)
 
