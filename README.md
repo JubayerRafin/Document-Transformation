@@ -1,9 +1,9 @@
 # TransformX
 
 TransformX translates PDF, Word (.docx, .doc) and PowerPoint (.pptx, .ppt) documents and redacts personal
-information (PII) while keeping the original layout. Users upload a document on the website; a
-private GPU server processes it and returns it translated or redacted, in the format it was
-uploaded in, for review.
+information (PII) while keeping the original layout. Users upload documents on the website (up to
+20 at once, each its own job with the same settings); a private GPU server processes them and
+returns each translated or redacted, in the format it was uploaded in, for review.
 
 Word and PowerPoint files are changed in place (`transformation/office/native.py`): every paragraph
 keeps its runs, so styles, numbering, tables, pictures, notes and slide layouts stay as they were.

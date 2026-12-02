@@ -283,6 +283,10 @@ export function Workspace() {
                       workers={s.workers}
                       initialMode={initialMode}
                       onSubmitted={submitted}
+                      onBatchSubmitted={async () => {
+                        navigate("history");
+                        await s.refresh();
+                      }}
                       onError={s.handleError}
                       readOnly={readOnly}
                     />

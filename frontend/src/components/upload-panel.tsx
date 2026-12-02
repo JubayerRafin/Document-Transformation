@@ -33,11 +33,14 @@ import { Label, Textarea } from "./ui/input";
 import { Checkbox } from "./ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { LANGUAGES } from "@/lib/languages";
+/** Documents one upload may send together (each is its own job). */
+export const BATCH_MAX = 20;
 export function UploadPanel({
   api,
   workers,
   initialMode = "translation",
   onSubmitted,
+  onBatchSubmitted,
   onError,
   readOnly = false,
 }: {
@@ -45,13 +48,16 @@ export function UploadPanel({
   workers: Worker[];
   initialMode?: Operation;
   onSubmitted: (id: string) => Promise<void>;
+  /** Several documents were sent at once (one job each). */
+  onBatchSubmitted?: (ids: string[]) => Promise<void>;
   onError: (e: unknown) => void;
   readOnly?: boolean;
 }) {
-  const [file, setFile] = useState<File | null>(null),
+  const [files, setFiles] = useState<File[]>([]),
     [fileError, setFileError] = useState(""),
     [dragging, setDragging] = useState(false),
     [busy, setBusy] = useState(false),
+    [sent, setSent] = useState(0),
     [error, setError] = useState("");
   const [mode, setMode] = useState<Operation>(initialMode),
     [source, setSource] = useState("en"),
@@ -70,7 +76,9 @@ export function UploadPanel({
     [consent, setConsent] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null),
     selection = useRef(0),
-    attempt = useRef<{ file: File; options: string; key: string } | null>(null),
+    // One idempotency key per file and settings, so sending again after a network error never
+    // makes a second job for a document that already arrived.
+    attempts = useRef(new Map<File, { options: string; key: string }>()),
     reduced = useReducedMotion();
   // One server: the GPU server this website runs on.
   const worker = workers[0],
@@ -81,38 +89,41 @@ export function UploadPanel({
   // PII models the server offers; the selector appears only when there is a choice.
   const piiModels = worker?.capabilities?.pii_models ?? [],
     piiModel = piiModels.find((m) => m.id === piiModelId) ?? piiModels[0];
-  const select = async (f?: File) => {
-    if (!f) return;
+  const select = async (chosen: File[]) => {
+    if (!chosen.length) return;
     const version = ++selection.current;
     setFileError("");
-    const problem = await validateDocument(f, undefined, worker?.capabilities?.limits);
+    const checked = await Promise.all(
+      chosen.map(async (f) => [f, await validateDocument(f, undefined, worker?.capabilities?.limits)] as const),
+    );
     if (version !== selection.current) return;
-    if (problem) {
-      setFile(null);
-      setFileError(problem);
-      return;
-    }
-    setFile(f);
+    const good = checked.filter(([, problem]) => !problem).map(([f]) => f);
+    const problems = checked
+      .filter(([, problem]) => problem)
+      .map(([f, problem]) => (chosen.length > 1 ? `${f.name}: ${problem}` : String(problem)));
+    const same = (a: File, b: File) =>
+      a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+    const next = [...files, ...good.filter((f) => !files.some((c) => same(c, f)))];
+    if (next.length > BATCH_MAX)
+      problems.push(`Up to ${BATCH_MAX} documents can be sent at once; the first ${BATCH_MAX} are kept.`);
+    setFiles(next.slice(0, BATCH_MAX));
+    if (problems.length) setFileError(problems.join(" "));
     setError("");
+  };
+  const remove = (f: File) => {
+    selection.current++;
+    setFiles((current) => current.filter((c) => c !== f));
   };
   const drop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    if (!busy) {
-      if (e.dataTransfer.files.length !== 1) {
-        selection.current++;
-        setFile(null);
-        setFileError("Choose one document at a time.");
-        return;
-      }
-      void select(e.dataTransfer.files[0]);
-    }
+    if (!busy) void select([...e.dataTransfer.files]);
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
     setError("");
-    if (!file) {
+    if (!files.length) {
       setFileError("Choose a document to continue.");
       return;
     }
@@ -133,7 +144,7 @@ export function UploadPanel({
       source_language: source,
       target_language: target,
       worker_id: worker.id,
-      output_format: resultFormat(documentKind(file.name) || "pdf"),
+      output_format: "pdf",
       protected_values: protectedValues
         .split("\n")
         .map((v) => v.trim())
@@ -168,24 +179,49 @@ export function UploadPanel({
       );
       return;
     }
-    const serialized = JSON.stringify(options);
-    if (
-      attempt.current?.file !== file ||
-      attempt.current?.options !== serialized
-    )
-      attempt.current = { file, options: serialized, key: crypto.randomUUID() };
     const session = api.csrf;
+    const queue = [...files],
+      ids: string[] = [],
+      failed: File[] = [],
+      messages: string[] = [];
     setBusy(true);
+    setSent(0);
     try {
-      const result = await api.submit(file, options, attempt.current.key);
-      if (api.csrf !== session) return;
-      await onSubmitted(result.job_id);
-    } catch (e) {
-      if (api.csrf !== session) return;
-      setError(
-        e instanceof Error ? e.message : "Submission failed. Try again.",
-      );
-      onError(e);
+      // One after another: the server queues them in this order, each as its own job.
+      for (const f of queue) {
+        const own = { ...options, output_format: resultFormat(documentKind(f.name) || "pdf") };
+        const serialized = JSON.stringify(own);
+        let attempt = attempts.current.get(f);
+        if (!attempt || attempt.options !== serialized) {
+          attempt = { options: serialized, key: crypto.randomUUID() };
+          attempts.current.set(f, attempt);
+        }
+        try {
+          const result = await api.submit(f, own, attempt.key);
+          if (api.csrf !== session) return;
+          ids.push(result.job_id);
+          attempts.current.delete(f);
+        } catch (e) {
+          if (api.csrf !== session) return;
+          failed.push(f);
+          const text = e instanceof Error ? e.message : "Submission failed. Try again.";
+          messages.push(queue.length > 1 ? `${f.name}: ${text}` : text);
+          onError(e);
+        }
+        setSent((n) => n + 1);
+      }
+      setFiles(failed);
+      if (failed.length) {
+        setError(
+          (ids.length ? `${ids.length} of ${queue.length} documents were sent. ` : "") +
+            messages.join(" ") +
+            (queue.length > 1 ? " Send again to retry the rest." : ""),
+        );
+        return;
+      }
+      if (ids.length === 1) await onSubmitted(ids[0]);
+      else if (onBatchSubmitted) await onBatchSubmitted(ids);
+      else await onSubmitted(ids[ids.length - 1]);
     } finally {
       setBusy(false);
     }
@@ -223,9 +259,10 @@ export function UploadPanel({
               type="file"
               id="document-upload"
               className="sr-only"
+              multiple
               accept=".pdf,.docx,.pptx,.doc,.ppt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.ms-powerpoint"
               onChange={(e) => {
-                void select(e.target.files?.[0]);
+                void select([...(e.target.files ?? [])]);
                 e.target.value = "";
               }}
               aria-label="Choose a PDF, Word or PowerPoint file"
@@ -240,47 +277,53 @@ export function UploadPanel({
               onDrop={drop}
               className={`rounded-xl border-2 border-dashed p-7 text-center transition-colors sm:p-9 ${dragging ? "border-primary bg-accent" : "border-border bg-muted/60"}`}
             >
-              {file ? (
-                <div className="flex items-center gap-4 text-left">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-background text-primary">
-                    <FileText className="size-6" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="mb-1 truncate text-sm font-semibold">
-                      {file.name}
-                    </p>
-                    <p className="mb-0 text-xs text-muted-foreground">
-                      {(file.size / 1_000_000).toFixed(2)} MB · {DOCUMENT_LABEL[documentKind(file.name) || "pdf"]}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    aria-label="Remove document"
-                    onClick={() => {
-                      selection.current++;
-                      setFile(null);
-                    }}
-                  >
-                    <X />
-                  </Button>
+              {files.length ? (
+                <div className="space-y-3 text-left">
+                  <ul className="space-y-3" aria-label="Chosen documents">
+                    {files.map((f) => (
+                      <li key={`${f.name}-${f.size}-${f.lastModified}`} className="flex items-center gap-4">
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-background text-primary">
+                          <FileText className="size-6" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="mb-1 truncate text-sm font-semibold">{f.name}</p>
+                          <p className="mb-0 text-xs text-muted-foreground">
+                            {(f.size / 1_000_000).toFixed(2)} MB · {DOCUMENT_LABEL[documentKind(f.name) || "pdf"]}
+                          </p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          type="button"
+                          aria-label={files.length > 1 ? `Remove ${f.name}` : "Remove document"}
+                          onClick={() => remove(f)}
+                        >
+                          <X />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                  {files.length < BATCH_MAX && (
+                    <Button variant="outline" size="sm" type="button" onClick={() => fileInput.current?.click()}>
+                      Add more documents
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <>
                   <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-background text-primary">
                     <UploadCloud className="size-6" strokeWidth={1.6} />
                   </div>
-                  <p className="mb-1 text-sm font-medium">Drop your document here</p>
+                  <p className="mb-1 text-sm font-medium">Drop your documents here</p>
                   <p className="mb-4 text-xs text-muted-foreground">
-                    or choose a file from your device
+                    or choose one or more files from your device
                   </p>
                   <Button
                     variant="outline"
                     type="button"
                     onClick={() => fileInput.current?.click()}
                   >
-                    Choose a document
+                    Choose documents
                   </Button>
                 </>
               )}
@@ -289,8 +332,9 @@ export function UploadPanel({
               id="upload-hint"
               className="mb-0 mt-3 text-xs leading-5 text-muted-foreground"
             >
-              One PDF, Word (.docx, .doc) or PowerPoint (.pptx, .ppt) file per job. Maximum {limits.max_mb} MB
-              and {limits.max_pages} pages. Word and PowerPoint files come back in their own format (.doc and
+              PDF, Word (.docx, .doc) or PowerPoint (.pptx, .ppt) files, up to {BATCH_MAX} at once: each
+              becomes its own job with the settings below. Maximum {limits.max_mb} MB and {limits.max_pages} pages
+              per file. Word and PowerPoint files come back in their own format (.doc and
               .ppt as .docx and .pptx). Password-protected files are not supported.
             </p>
             {fileError && (
@@ -588,7 +632,13 @@ export function UploadPanel({
           </p>
           <Button type="submit" size="lg" disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <ArrowRight />}
-            {busy ? "Uploading document…" : "Start transformation"}
+            {busy
+              ? files.length > 1
+                ? `Uploading ${Math.min(sent + 1, files.length)} of ${files.length}…`
+                : "Uploading document…"
+              : files.length > 1
+                ? `Start ${files.length} transformations`
+                : "Start transformation"}
           </Button>
         </div>
       </form>

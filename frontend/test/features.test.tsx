@@ -172,6 +172,76 @@ it("does not open an uploaded job after its account session changed", async () =
   );
   expect(submitted).not.toHaveBeenCalled();
 });
+it("sends several documents as one job each and opens the history", async () => {
+  const u = userEvent.setup(),
+    api = new ApiClient(),
+    submit = vi
+      .spyOn(api, "submit")
+      .mockResolvedValueOnce({ job_id: "job-1" })
+      .mockResolvedValueOnce({ job_id: "job-2" })
+      .mockResolvedValueOnce({ job_id: "job-3" }),
+    submitted = vi.fn().mockResolvedValue(undefined),
+    batch = vi.fn().mockResolvedValue(undefined);
+  render(
+    <LazyMotion features={domAnimation}>
+      <UploadPanel
+        api={api}
+        workers={[worker]}
+        onSubmitted={submitted}
+        onBatchSubmitted={batch}
+        onError={vi.fn()}
+      />
+    </LazyMotion>,
+  );
+  await u.upload(screen.getByLabelText("Choose a PDF, Word or PowerPoint file"), [
+    new File(["%PDF-1.7\n"], "a.pdf", { type: "application/pdf" }),
+    new File(["%PDF-1.7\n"], "b.pdf", { type: "application/pdf" }),
+  ]);
+  await screen.findByText("b.pdf");
+  // Choosing again adds to the list; the same file is not added twice.
+  const docx = new File(["PK\u0003\u0004"], "c.docx", {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  });
+  await u.upload(screen.getByLabelText("Choose a PDF, Word or PowerPoint file"), docx);
+  await screen.findByText("c.docx");
+  await u.click(screen.getByRole("checkbox", { name: /authorized/i }));
+  await u.click(screen.getByRole("button", { name: "Start 3 transformations" }));
+  await waitFor(() => expect(batch).toHaveBeenCalledWith(["job-1", "job-2", "job-3"]));
+  expect(submit).toHaveBeenCalledTimes(3);
+  expect(submit.mock.calls.map((c) => (c[0] as File).name)).toEqual(["a.pdf", "b.pdf", "c.docx"]);
+  expect(submit.mock.calls[2][1]).toMatchObject({ output_format: "docx" });
+  expect(new Set(submit.mock.calls.map((c) => c[2])).size).toBe(3);
+  expect(submitted).not.toHaveBeenCalled();
+});
+it("keeps only the documents that failed to send, and retries them with the same key", async () => {
+  const u = userEvent.setup(),
+    api = new ApiClient(),
+    submit = vi
+      .spyOn(api, "submit")
+      .mockResolvedValueOnce({ job_id: "job-1" })
+      .mockRejectedValueOnce(new ApiError("NETWORK_ERROR", 0))
+      .mockResolvedValueOnce({ job_id: "job-2" });
+  const batch = vi.fn().mockResolvedValue(undefined),
+    submitted = vi.fn().mockResolvedValue(undefined);
+  render(
+    <LazyMotion features={domAnimation}>
+      <UploadPanel api={api} workers={[worker]} onSubmitted={submitted} onBatchSubmitted={batch} onError={vi.fn()} />
+    </LazyMotion>,
+  );
+  await u.upload(screen.getByLabelText("Choose a PDF, Word or PowerPoint file"), [
+    new File(["%PDF-1.7\n"], "ok.pdf", { type: "application/pdf" }),
+    new File(["%PDF-1.7\n"], "lost.pdf", { type: "application/pdf" }),
+  ]);
+  await screen.findByText("lost.pdf");
+  await u.click(screen.getByRole("checkbox", { name: /authorized/i }));
+  await u.click(screen.getByRole("button", { name: "Start 2 transformations" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("1 of 2 documents were sent");
+  expect(screen.queryByText("ok.pdf")).toBeNull();
+  expect(screen.getByText("lost.pdf")).toBeInTheDocument();
+  await u.click(screen.getByRole("button", { name: /Start transformation/ }));
+  await waitFor(() => expect(submitted).toHaveBeenCalledWith("job-2"));
+  expect(submit.mock.calls[2][2]).toBe(submit.mock.calls[1][2]);
+});
 it("requires a selected PII category before sending a redaction job", async () => {
   const u = userEvent.setup(),
     api = new ApiClient(),
