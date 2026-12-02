@@ -12,6 +12,21 @@ import time
 import re
 
 
+
+def _installed_versions(names):
+    """Versions for the run record. Paddle is installed as paddlepaddle-gpu or paddlepaddle: either
+    counts, so reading on the CPU (the fallback when the GPU is full) works on a GPU-only install."""
+    from importlib.metadata import PackageNotFoundError, version
+    found = {}
+    for name in names:
+        for candidate in (('paddlepaddle-gpu', 'paddlepaddle') if name.startswith('paddlepaddle') else (name,)):
+            try:
+                found[candidate] = version(candidate)
+                break
+            except PackageNotFoundError:
+                continue
+    return found
+
 def detector_polygons(value):
     import numpy as np
     polygons=np.asarray(value,dtype=np.float32)
@@ -1024,7 +1039,7 @@ def main(argv=None, model_factory=None):
                     'detection_run': str(root), 'detection_sha256': hashlib.sha256(detection_path.read_bytes()).hexdigest(),
                     'image_sha256': hashlib.sha256((root/'page-1.png').read_bytes()).hexdigest(),
                     'raster':report.get('raster'),
-                    'versions': {p: version(p) for p in ('paddleocr', 'paddlepaddle-gpu' if args.device.startswith('gpu') else 'paddlepaddle', 'paddlex')},
+                    'versions': _installed_versions(('paddleocr', 'paddlepaddle', 'paddlex')),
                     'coordinate_system': 'displayed-page points; top-left origin; bbox=[left,top,right,bottom]',
                     'page_width': page_width, 'page_height': page_height,
                     'limitations': 'Detector order is not validated reading order. Lines include text inside tables and figures. No table structure or figure classification is inferred. OCR confidence is not measured accuracy.'}

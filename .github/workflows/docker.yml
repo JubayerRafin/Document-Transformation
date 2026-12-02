@@ -8,13 +8,11 @@ on:
   push:
     tags: ['v*']
     branches: [main]
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - docker/**
-      - requirements-deep-doc.txt
-      - requirements-transformation.txt
-      - .github/workflows/docker.yml
+    # The image holds the whole application: any change but documentation and results rebuilds it.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'output/**'
   workflow_dispatch:
 
 permissions:

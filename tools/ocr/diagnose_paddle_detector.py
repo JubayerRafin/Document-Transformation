@@ -9,6 +9,21 @@ import time
 from uuid import uuid4
 
 
+
+def _installed_versions(names):
+    """Versions for the run record. Paddle is installed as paddlepaddle-gpu or paddlepaddle: either
+    counts, so reading on the CPU (the fallback when the GPU is full) works on a GPU-only install."""
+    from importlib.metadata import PackageNotFoundError, version
+    found = {}
+    for name in names:
+        for candidate in (('paddlepaddle-gpu', 'paddlepaddle') if name.startswith('paddlepaddle') else (name,)):
+            try:
+                found[candidate] = version(candidate)
+                break
+            except PackageNotFoundError:
+                continue
+    return found
+
 def worker(image, output, max_side=None, device="cpu", model_factory=None):
     # Match the settings used by run_paddleocr.py.
     os.environ.setdefault('FLAGS_use_mkldnn', 'false')
@@ -18,7 +33,7 @@ def worker(image, output, max_side=None, device="cpu", model_factory=None):
     cache = Path.home() / '.paddlex/official_models/PP-OCRv5_server_det'
     if not cache.is_dir():
         raise RuntimeError(f'Expected existing detector cache not found: {cache}')
-    print(json.dumps({p: version(p) for p in ('paddleocr', 'paddlepaddle-gpu' if device.startswith('gpu') else 'paddlepaddle', 'paddlex') }), flush=True)
+    print(json.dumps(_installed_versions(('paddleocr', 'paddlepaddle', 'paddlex'))), flush=True)
     print(f'Loading PP-OCRv5_server_det on {device}', flush=True)
     resize = {'limit_side_len': max_side, 'limit_type': 'max'} if max_side else {}
     print(f'Resize override: {resize or "model defaults"}; CPU threads: 10', flush=True)
