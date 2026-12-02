@@ -29,15 +29,17 @@ if [ "$servers_only" = 0 ]; then
   chmod 600 "$config"
 fi
 
-if ! curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
+# Ollama is the fallback model runner; without it (the Docker image) both models must run on vLLM.
+has_ollama=0; command -v ollama >/dev/null 2>&1 && has_ollama=1
+if [ "$has_ollama" = 1 ] && ! curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
   # Same settings as setup_transformx.sh: parallel requests, flash attention, 8-bit KV cache.
   nohup env OLLAMA_HOST=127.0.0.1:11434 OLLAMA_MODELS=/workspace/ollama-models \
     OLLAMA_NUM_PARALLEL="${TRANSFORMX_OLLAMA_PARALLEL:-8}" OLLAMA_FLASH_ATTENTION=1 \
     OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_KEEP_ALIVE=30m \
     ollama serve > /workspace/ollama.log 2>&1 &
   for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; sleep 1; done
+  curl -fsS http://127.0.0.1:11434/api/version >/dev/null || { echo "Ollama did not start; see /workspace/ollama.log."; exit 1; }
 fi
-curl -fsS http://127.0.0.1:11434/api/version >/dev/null || { echo "Ollama did not start; see /workspace/ollama.log."; exit 1; }
 
 # A dedicated GPU keeps the model loaded: every engine request sends this keep-alive, so the
 # default 30 minutes would unload it after a quiet period and the next job would wait ~90 s.
@@ -195,6 +197,10 @@ for m in json.load(sys.stdin).get("models",[]): print(m["name"])' 2>/dev/null | 
   done
 fi
 
+if [ "$has_ollama" = 0 ] && { [ -z "${TRANSFORMX_PII_ENDPOINT:-}" ] || [ -z "${TRANSFORMX_TRANSLATION_ENDPOINT:-}" ]; }; then
+  echo "No model server for PII or translation: install the models (bash tools/gpu/setup_vllm.sh) or Ollama."
+  exit 1
+fi
 if [ -z "${TRANSFORMX_PII_ENDPOINT:-}" ]; then
   model="${TRANSFORMX_PII_MODEL:-qwen3.5:9b}"
   # Load and warm the model now, with the engine's exact context size (a different size reloads it),

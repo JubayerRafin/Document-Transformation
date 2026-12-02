@@ -1,0 +1,63 @@
+name: Docker image
+
+# Builds the TransformX image (Dockerfile) and publishes it to GitHub's container registry:
+#   ghcr.io/<owner>/document-transformation:<tag>   (docs/DOCKER.md)
+# On a version tag (v1.0) it is published as that version and "latest"; on main as "main"; by hand
+# (Actions > Docker image > Run workflow) as the branch name.
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker/**
+      - requirements-deep-doc.txt
+      - requirements-transformation.txt
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      # The image is about 20 GB: the runner's main disk is too small without this. Docker's storage
+      # moves to the larger /mnt disk, and preinstalled toolchains the build does not use are removed.
+      - name: Make room for the image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker system prune -af >/dev/null
+          sudo systemctl stop docker docker.socket
+          [ -s /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo jq '. + {"data-root": "/mnt/docker"}' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.new >/dev/null
+          sudo mv /etc/docker/daemon.new /etc/docker/daemon.json
+          sudo mkdir -p /mnt/docker
+          sudo systemctl start docker
+          df -h / /mnt
+      - name: Name and tags
+        id: name
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          ref="${GITHUB_REF_NAME//\//-}"
+          tags="$image:$ref"
+          [ "$GITHUB_REF_TYPE" = tag ] && tags="$tags $image:latest"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+      - name: Sign in to the registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build
+        run: |
+          args=""
+          for tag in ${{ steps.name.outputs.tags }}; do args="$args -t $tag"; done
+          docker build $args --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" .
+          docker images
+          df -h /mnt
+      - name: Publish
+        run: for tag in ${{ steps.name.outputs.tags }}; do docker push "$tag"; done

@@ -19,7 +19,10 @@ port="${TRANSFORMX_PORT:-8080}"
 [ -x "$python" ] || { echo "GPU Python not found: $python (run the setup scripts first)."; exit 1; }
 [ -f "$app/frontend/out/workspace.html" ] || { echo "Website not built: run 'npm --prefix frontend ci && npm --prefix frontend run build'."; exit 1; }
 password_file="${TRANSFORMX_PASSWORD_FILE:-/workspace/transformx-password}"
-if [ "$host" != 127.0.0.1 ] && [ "$host" != localhost ] && [ -z "${TRANSFORMX_PASSWORD:-}" ] && [ ! -s "$password_file" ]; then
+# TRANSFORMX_ALLOW_NO_PASSWORD=1: the Docker image listens on 0.0.0.0 inside its container; who can
+# reach it is then decided by the port published (docs/DOCKER.md: 127.0.0.1:8080:8080 for a tunnel).
+if [ "$host" != 127.0.0.1 ] && [ "$host" != localhost ] && [ -z "${TRANSFORMX_PASSWORD:-}" ] && [ ! -s "$password_file" ] \
+    && [ "${TRANSFORMX_ALLOW_NO_PASSWORD:-0}" != 1 ]; then
   echo "Set a password before listening on $host (python3 tools/service/site_access.py set): without it anyone who reaches the address can use the server."
   exit 1
 fi

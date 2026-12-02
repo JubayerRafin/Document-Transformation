@@ -1,0 +1,24 @@
+# Only what the image needs (Dockerfile); everything else stays out of the build.
+*
+!Dockerfile
+!README.md
+!LICENSE
+!requirements-deep-doc.txt
+!requirements-transformation.txt
+!backend/
+!extraction/
+!transformation/
+!tools/
+!configs/
+!config/
+!docker/
+!frontend/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/public/pdfjs/
+**/__pycache__/
+**/*.pyc
+configs/*.local.json
+configs/transformx.toml
+configs/site-password
