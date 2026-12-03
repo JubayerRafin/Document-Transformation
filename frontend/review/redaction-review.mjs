@@ -189,6 +189,9 @@ $('#finalize').onclick=async()=>{
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{clearTimeout(timer);abort.abort();renderTask?.cancel();originalRenderTask?.cancel();void doc?.destroy();void originalDoc?.destroy();});
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(doc&&!$('#editor').hidden)void renderPage().catch(error);},150);});
+// A Word or PowerPoint result is shown through its PDF preview, whose hash is not the file's own (.docx or .pptx):
+// read-only comparison checks the hash of PDFs only; the editor keeps its strict check (2026-12-03).
+const OFFICE=/\.(docx?|pptx?)$/i,isPdf=a=>!OFFICE.test(a?.filename||''),pdfHash=a=>isPdf(a)?a.sha256:null;
 async function loadPdf(jobId,artifactId,expectedHash){
  const response=await fetch(`/v1/jobs/${jobId}/artifacts/${artifactId}/content`,{credentials:'same-origin',cache:'no-store',signal:abort.signal});
  if(!response.ok)throw new Error('Unable to load this private PDF. Reopen the result after signing in.');
@@ -197,7 +200,7 @@ async function loadPdf(jobId,artifactId,expectedHash){
  return getDocument({data:bytes,verbosity:0,isEvalSupported:false,enableXfa:false,cMapUrl:'/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/pdfjs/standard_fonts/',wasmUrl:'/pdfjs/wasm/',iccUrl:'/pdfjs/iccs/'}).promise;
 }
 async function loadOriginal(id){
- try{const j=await api('/v1/jobs/'+id),a=j.artifacts.find(a=>a.kind==='source');if(a){originalDoc=await loadPdf(id,a.id,a.sha256);$('#original-panel').hidden=false;$('.spread').classList.add('has-original');}}
+ try{const j=await api('/v1/jobs/'+id),a=j.artifacts.find(a=>a.kind==='source');if(a){originalDoc=await loadPdf(id,a.id,pdfHash(a));$('#original-panel').hidden=false;$('.spread').classList.add('has-original');}}
  catch{status('Original preview unavailable. The transformed PDF can still be reviewed.');}
 }
 async function init(){
@@ -206,10 +209,10 @@ async function init(){
  const job=await api('/v1/jobs/'+id);
  if(comparison){
   const result=job.artifacts.find(a=>a.kind==='result');if(job.status!=='succeeded'||!result)throw new Error('This job has no completed PDF to compare.');
-  draft={job_id:id,status:'readonly',filename:job.filename};doc=await loadPdf(id,result.id,result.sha256);setWhy(job.metrics?.redaction_map);
+  draft={job_id:id,status:'readonly',filename:job.filename};doc=await loadPdf(id,result.id,pdfHash(result));setWhy(job.metrics?.redaction_map);
   await loadOriginal(job.options.original_job_id||id);document.body.classList.add('comparison');$('#review-title').textContent='Document comparison';
   for(const selector of ['#undo','#redo','#delete','#save'])$(selector).hidden=true;
-  $('#start-editing').href='/redaction-review.html?job='+id+'&new=1';$('#start-editing').hidden=me.role==='viewer';
+  $('#start-editing').href='/redaction-review.html?job='+id+'&new=1';$('#start-editing').hidden=me.role==='viewer'||!isPdf(result);
  }else{
  if(job.options.operation==='manual_redaction'&&!(job.status==='succeeded'&&new URLSearchParams(location.search).get('new')==='1')){draft=await api('/v1/jobs/'+id+'/redaction-draft');}
  else{const a=job.artifacts.find(a=>a.kind==='result');if(job.status!=='succeeded'||!a)throw new Error('This job has no completed PDF to edit.');

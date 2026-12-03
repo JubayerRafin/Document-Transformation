@@ -9,7 +9,7 @@ const html=readFileSync(new URL('../review/redaction-review.html',import.meta.ur
 const script=readFileSync(new URL('../review/redaction-review.mjs',import.meta.url),'utf8').replace("import {getDocument,GlobalWorkerOptions} from '/pdfjs/pdf.mjs';",'const {getDocument,GlobalWorkerOptions}=window.fixturePdf;');
 const id='11111111-1111-4111-8111-111111111111';
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({conflict=false,finalized=false,failed=false,wrongHash=false,worker=true,comparison=false,role='customer',queue=null,why=null}={}){
+async function fixture({conflict=false,finalized=false,failed=false,wrongHash=false,worker=true,comparison=false,role='customer',queue=null,why=null,office=false}={}){
  const dom=new JSDOM(html,{url:'https://test.example/redaction-review.html?job='+id+(comparison?'&compare=1':''),runScripts:'outside-only'}),w=dom.window;
  const data=new TextEncoder().encode('%PDF-synthetic'),hash=Buffer.from(await webcrypto.subtle.digest('SHA-256',data)).toString('hex');
  let draft={job_id:id,status:failed?'failed':finalized?'queued':'uploading',revision:'revision-a',regions:failed?[{page:1,x:.1,y:.2,width:.3,height:.1}]:[],parent_job_id:'parent',parent_artifact_id:'artifact',source_sha256:wrongHash?'0'.repeat(64):hash,filename:'Synthetic.pdf'},calls=[],rendered=[];
@@ -30,7 +30,7 @@ async function fixture({conflict=false,finalized=false,failed=false,wrongHash=fa
   }
   if(path.endsWith('/redaction-finalize'))return make({job_id:id,status:'queued'});
   if(queue&&path==='/v1/jobs/parent')return make({id:'parent',status:'succeeded',options:{operation:'pii'},artifacts:[],metrics:{review_items:queue}});
-  return make({id,metrics:why?{redaction_map:why}:{},filename:'Synthetic.pdf',options:{operation:'manual_redaction'},status:failed?'failed':finalized?'succeeded':'uploading',stage:'complete',artifacts:finalized?[{id:'result',kind:'result',sha256:hash},...(comparison?[{id:'source',kind:'source',sha256:hash}]:[])]:[]});
+  return make({id,metrics:why?{redaction_map:why}:{},filename:'Synthetic.pdf',options:{operation:'manual_redaction'},status:failed?'failed':finalized?'succeeded':'uploading',stage:'complete',artifacts:finalized?(office?[{id:'result',kind:'result',filename:'Deck-translated.pptx',sha256:'f'.repeat(64)},{id:'source',kind:'source',filename:'Deck.pptx',sha256:'e'.repeat(64)}]:[{id:'result',kind:'result',sha256:hash},...(comparison?[{id:'source',kind:'source',sha256:hash}]:[])]):[]});
  };
  w.eval(script);
  // SHA-256 runs on the crypto thread pool. Waiting a fixed number of event
@@ -96,6 +96,11 @@ test('comparison renders both PDFs, synchronizes page selection and can enter/ex
   f.click('#fullscreen');await flush();assert.equal(f.w.document.documentElement.classList.contains('expanded'),false);
   assert.equal(f.calls.some(([,i])=>i.method),false);
  }finally{f.dom.window.close();}
+});
+test('Word and PowerPoint results compare through their PDF previews, without manual editing',async()=>{
+ // The preview PDF never has the hash of the .pptx itself; this comparison failed with PDF_VERSION_CHANGED.
+ const f=await fixture({comparison:true,finalized:true,office:true});try{assert.equal(f.q('#editor').hidden,false);assert.equal(f.q('#error').hidden,true);
+  assert.equal(f.q('#original-panel').hidden,false);assert.equal(f.q('#start-editing').hidden,true);assert.ok(f.rendered.length>=2);assert.equal(f.calls.some(([,i])=>i.method),false);}finally{f.dom.window.close();}
 });
 test('a viewer can compare completed results but cannot enter manual editing',async()=>{
  const f=await fixture({comparison:true,finalized:true,role:'viewer'});try{assert.equal(f.q('#editor').hidden,false);assert.equal(f.q('#start-editing').hidden,true);assert.equal(f.calls.some(([,i])=>i.method),false);}finally{f.dom.window.close();}
