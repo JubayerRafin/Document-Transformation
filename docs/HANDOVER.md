@@ -19,7 +19,7 @@ no document, account or log goes to an outside service. The models are open mode
 the server (TranslateGemma 12B for translation, Qwen 3.5 9B for personal data, PaddleOCR and
 Tesseract for scans).
 
-![TransformX architecture, release v1.0](images/architecture-v1.0-en.png)
+![TransformX architecture, release v1.0.2](images/architecture-v1.0-en.png)
 
 In Korean: [architecture-v1.0-ko.png](images/architecture-v1.0-ko.png).
 
@@ -27,8 +27,8 @@ In Korean: [architecture-v1.0-ko.png](images/architecture-v1.0-ko.png).
 
 | What | Where |
 |---|---|
-| Source code | https://github.com/JubayerRafin/Document-Transformation (release `v1.0.1`) |
-| Docker image | `ghcr.io/jubayerrafin/document-transformation:v1.0.1` ([Docker guide](DOCKER.md)) |
+| Source code | https://github.com/JubayerRafin/Document-Transformation (release `v1.0.2`) |
+| Docker image | `ghcr.io/jubayerrafin/document-transformation:v1.0.2` ([Docker guide](DOCKER.md)) |
 | Install without Docker, start at boot, stop, update, backups, troubleshooting | [Operations guide](OPERATIONS.md) |
 | Security notes and known limitations | [SECURITY_AND_LIMITATIONS.md](SECURITY_AND_LIMITATIONS.md) |
 | Every setting | [ENGINE_SERVICE.md](ENGINE_SERVICE.md) and `configs/transformx.example.toml` |
@@ -42,7 +42,7 @@ The recommended way is the Docker image. The server needs Linux, an NVIDIA GPU o
 ```bash
 docker run -d --name transformx --gpus all --restart unless-stopped \
   -p 127.0.0.1:8080:8080 -v /srv/transformx:/workspace \
-  ghcr.io/jubayerrafin/document-transformation:v1.0.1
+  ghcr.io/jubayerrafin/document-transformation:v1.0.2
 docker exec -it transformx python3 tools/service/site_access.py set     # the password or PIN
 ```
 
@@ -78,6 +78,8 @@ picture with no visible size failed with "Invalid bandwriter header dimensions";
 after 72 hours although they should be kept (now only when `TRANSFORMX_RUN_RETENTION_HOURS` is set);
 and the list of removed values could show a value under the wrong category. Personal-data detection
 was measured again on a held-out set of 52 PDFs: 389 values, none missed, no leaks.
+Release v1.0.2 (3 December 2026) opens Word and PowerPoint results in the full-screen comparison
+(it had refused them with "The PDF version does not match this draft").
 
 <a id="load-test"></a>
 ## Load test

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="968" viewBox="0 0 1600 968" font-family="Malgun Gothic, Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Malgun Gothic, Segoe UI, Arial, sans-serif">
 <defs>
  <linearGradient id="paper" x1="23" y1="10" x2="76" y2="86" gradientUnits="userSpaceOnUse"><stop stop-color="#EFFAFF"/><stop offset=".48" stop-color="#78D8F7"/><stop offset="1" stop-color="#007FB7"/></linearGradient>
  <linearGradient id="ribbon" x1="11" y1="85" x2="82" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#60E5F0"/><stop offset=".5" stop-color="#0096D6"/><stop offset="1" stop-color="#0077B5"/></linearGradient>
@@ -60,13 +60,13 @@
  </style>
 </defs>
 
-<rect width="1600" height="968" fill="#F7FBFE"/>
+<rect width="1600" height="900" fill="#F7FBFE"/>
 
 <!-- header -->
 <use href="#logo" x="640" y="6" width="60" height="60"/>
 <text x="710" y="52" font-size="42" font-weight="800" fill="#0B2A4A">TransformX</text>
 <text x="800" y="82" text-anchor="middle" font-size="19" fill="#23384D">자체 서버 시스템 구조</text>
-<text x="1540" y="32" text-anchor="end" class="lab" font-size="14">RELEASE V1.0</text>
+<text x="1540" y="32" text-anchor="end" class="lab" font-size="14">RELEASE V1.0.2</text>
 <text x="1540" y="50" text-anchor="end" class="xs">2026.12.03</text>
 
 <!-- access row -->
@@ -78,9 +78,9 @@
 <rect x="464" y="109" width="44" height="44" rx="10" class="tile"/><use href="#i-lock" x="472" y="117" width="28" height="28" class="ic"/>
 <text x="522" y="128" class="t">비공개 연결</text><text x="522" y="149" class="s">SSH 터널 또는 사내망</text>
 
-<rect x="862" y="106" width="250" height="50" rx="25" fill="#E3F6EC" stroke="#0E8F5E" stroke-width="1.6"/>
-<use href="#i-box" x="880" y="117" width="28" height="28" class="ic"/>
-<text x="918" y="127" class="lab" font-size="11">배포 완료</text><text x="918" y="145" class="s" font-weight="600" fill="#0B2A4A">Docker 이미지 · v1.0</text>
+
+
+
 
 <rect x="1170" y="98" width="370" height="66" rx="10" fill="#F4F6F8" stroke="#C5CFD8" stroke-width="1.3"/>
 <text x="1188" y="136" font-size="13" font-weight="700" fill="#9A5A5A" letter-spacing=".4">외부 전송 없음</text>
@@ -95,15 +95,15 @@
 
 <!-- server panel -->
 <rect x="38" y="186" width="1524" height="566" rx="14" fill="#EEF6FC" stroke="#BFD9EC" stroke-width="1.4"/>
-<text x="60" y="208" class="lab">회사 GPU 서버 (자체 운영)</text>
+<text x="60" y="208" class="lab">회사 GPU 서버 · Docker 컨테이너</text>
 <use href="#i-chip" x="1328" y="194" width="18" height="18" class="ic"/>
 <text x="1540" y="208" text-anchor="end" class="lab">40 GB 이상 GPU · L40S 검증</text>
 <path d="M625 164V222" class="ln" marker-end="url(#ar)"/>
 <text x="635" y="181" class="xs" font-weight="600">HTTPS</text>
 
 <rect x="60" y="222" width="340" height="68" rx="10" class="box"/>
-<rect x="74" y="234" width="44" height="44" rx="10" fill="#0A7BC2"/><use href="#i-chip" x="82" y="242" width="28" height="28" class="icw"/>
-<text x="132" y="253" class="t">GPU 서버 한 대</text><text x="132" y="274" class="s">웹 · 작업 · 모델 · 자동 재시작</text>
+<rect x="74" y="234" width="44" height="44" rx="10" fill="#0A7BC2"/><use href="#i-box" x="82" y="242" width="28" height="28" class="icw"/>
+<text x="132" y="253" class="t">Docker 컨테이너</text><text x="132" y="274" class="s">웹 · 작업 · 모델 · 자동 재시작</text>
 
 <rect x="450" y="222" width="350" height="68" rx="10" class="box"/>
 <rect x="464" y="234" width="44" height="44" rx="10" class="tile"/><use href="#i-monitor" x="472" y="242" width="28" height="28" class="ic"/>
@@ -202,7 +202,7 @@
 
 <rect x="946" y="542" width="306" height="98" rx="9" class="box"/>
 <rect x="958" y="554" width="42" height="42" rx="10" fill="#0A7BC2"/><use href="#i-pii" x="965" y="561" width="28" height="28" class="icw"/>
-<text x="1012" y="572" class="t">개인정보 비식별</text><text x="1012" y="591" class="xs">Qwen 3.5 9B FP8 + rules</text><text x="1012" y="609" class="xs">원문 위치까지 확인</text>
+<text x="1012" y="572" class="t">개인정보 제거</text><text x="1012" y="591" class="xs">Qwen 3.5 9B FP8 + rules</text><text x="1012" y="609" class="xs">원문 위치까지 확인</text>
 
 <!-- reconstruction / checks / output -->
 <path d="M1252 405H1308" class="ln" marker-end="url(#ar)"/>
@@ -220,7 +220,7 @@
 <use href="#i-check" x="1324" y="508" width="30" height="30" class="ic"/>
 <text x="1364" y="519" class="t" font-size="15">결과 검증</text><text x="1364" y="537" class="xs">숫자 · 개인정보 재확인</text>
 <path d="M1252 600H1284V523H1308" class="ln" marker-end="url(#ar)"/>
-<text transform="translate(1279 562) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#1F7FBF">비식별</text>
+<text transform="translate(1279 562) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#1F7FBF">제거만</text>
 <path d="M1425 548V564" class="ln" marker-end="url(#ar)"/>
 <rect x="1310" y="566" width="230" height="90" rx="10" class="box"/>
 <g transform="translate(1324 576)">
@@ -247,7 +247,7 @@
  <rect x="250" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-translate" x="258" y="706" width="20" height="20" class="ic"/>
  <text x="284" y="714" class="xs" font-weight="700" fill="#0B2A4A">TranslateGemma 12B</text><text x="284" y="728" class="xs" font-size="10">vLLM</text>
  <rect x="508" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-pii" x="516" y="706" width="20" height="20" class="ic"/>
- <text x="542" y="714" class="xs" font-weight="700" fill="#0B2A4A">Qwen 3.5 9B FP8</text><text x="542" y="728" class="xs" font-size="10">vLLM · 비식별 + 2차 모델</text>
+ <text x="542" y="714" class="xs" font-weight="700" fill="#0B2A4A">Qwen 3.5 9B FP8</text><text x="542" y="728" class="xs" font-size="10">vLLM · 개인정보 + 2차 모델</text>
  <rect x="766" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-table" x="774" y="706" width="20" height="20" class="ic"/>
  <text x="800" y="714" class="xs" font-weight="700" fill="#0B2A4A">Docling 표 인식</text><text x="800" y="728" class="xs" font-size="10">공유 서비스</text>
  <rect x="1024" y="698" width="248" height="36" rx="8" class="chip"/><use href="#i-layers" x="1032" y="706" width="20" height="20" class="ic"/>
@@ -282,12 +282,4 @@
 <rect x="1210" y="798" width="330" height="78" rx="10" class="box"/>
 <rect x="1224" y="815" width="44" height="44" rx="10" class="tile"/><use href="#i-compare" x="1232" y="823" width="28" height="28" class="ic"/>
 <text x="1282" y="831" class="t">사람 검토</text><text x="1282" y="851" class="s">비교 · 주석</text>
-
-<!-- final evaluation results -->
-<text x="60" y="902" class="lab">v1.0 평가 결과 · 2026.12.03</text>
-<rect x="60" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="74" y="929" class="xs" font-weight="700" fill="#0B2A4A">업무 문서 번역</text><text x="74" y="948" class="xs">420개 파일 · 3개 세트</text><text x="334" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">COMET 0.92</text>
-<rect x="359" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="373" y="929" class="xs" font-weight="700" fill="#0B2A4A">실제 텍스트 번역</text><text x="373" y="948" class="xs">WMT24++ · 19,200개 문장</text><text x="633" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">COMET 0.82</text>
-<rect x="658" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="672" y="929" class="xs" font-weight="700" fill="#0B2A4A">스캔 문서 OCR</text><text x="672" y="948" class="xs">33장 · 11개 언어</text><text x="932" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">문자 오류 0.7%</text>
-<rect x="957" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="971" y="929" class="xs" font-weight="700" fill="#0B2A4A">개인정보 탐지</text><text x="971" y="948" class="xs">3,102개 값</text><text x="1231" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">99.9%</text>
-<rect x="1256" y="910" width="288" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/><text x="1270" y="929" class="xs" font-weight="700" fill="#0B2A4A">동시 사용자 10명</text><text x="1270" y="948" class="xs">웹 응답 10 ms</text><text x="1530" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">모두 정상</text>
 </svg>

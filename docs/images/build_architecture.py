@@ -1,13 +1,13 @@
-"""TransformX architecture diagram, release v1.0 (3 Dec 2026), in English and Korean.
+"""TransformX architecture diagram, release v1.0.2 (3 Dec 2026), in English and Korean.
 
     python docs/images/build_architecture.py
 
 then render each SVG to PNG at twice its size, for example with a browser:
-    msedge --headless --force-device-scale-factor=2 --window-size=1600,968 --screenshot=architecture-v1.0-en.png architecture-v1.0-en.svg
+    msedge --headless --force-device-scale-factor=2 --window-size=1600,900 --screenshot=architecture-v1.0-en.png architecture-v1.0-en.svg
 
 Starts from the prototype v2 diagram (architecture-v2-prototype.svg, 21 Nov), updates it to what
-v1.0 is, adds a strip with the final evaluation results, and writes
-architecture-v1.0-en.svg and architecture-v1.0-ko.svg next to this script.
+the release is (everything runs in one Docker container on the company's GPU server), and writes
+architecture-v1.0-en.svg and architecture-v1.0-ko.svg next to this script (names kept so links stay).
 """
 from pathlib import Path
 
@@ -21,14 +21,12 @@ TEXT = {
     'Team · Mentor': ('Company users · Team', '회사 사용자 · 팀'),
     'Private link': ('Private link', '비공개 연결'),
     'SSH tunnel · Optional password': ('SSH tunnel or company network', 'SSH 터널 또는 사내망'),
-    'NEXT': ('DELIVERED', '배포 완료'),
-    'Docker image · GHCR': ('Docker image · v1.0', 'Docker 이미지 · v1.0'),
     'Cloud host': ('External AI', '외부 AI'),
     'Sign-in': ('Cloud', '클라우드'),
     'Database': ('External DB', '외부 DB'),
-    'SELF-HOSTED GPU SERVER': ('COMPANY GPU SERVER (SELF-HOSTED)', '회사 GPU 서버 (자체 운영)'),
+    'SELF-HOSTED GPU SERVER': ('COMPANY GPU SERVER · DOCKER CONTAINER', '회사 GPU 서버 · Docker 컨테이너'),
     'L40S · 48 GB': ('40 GB+ GPU · TESTED ON L40S', '40 GB 이상 GPU · L40S 검증'),
-    'One GPU machine': ('One GPU server', 'GPU 서버 한 대'),
+    'One GPU machine': ('Docker container', 'Docker 컨테이너'),
     'Site · Jobs · Models together': ('Site · Jobs · Models · Watchdog', '웹 · 작업 · 모델 · 자동 재시작'),
     'Website': ('Website', '웹사이트'),
     'Upload · Configure · Review': ('Password/PIN · 20 files · Review', '비밀번호/PIN · 20개 업로드 · 검토'),
@@ -61,7 +59,7 @@ TEXT = {
     'Guard': ('Checks', '값 검증'),
     '2nd model': ('2nd model', '2차 모델'),
     'Combined': ('Combined', '결합'),
-    'PII redaction': ('PII redaction', '개인정보 비식별'),
+    'PII redaction': ('PII redaction', '개인정보 제거'),
     'Exact source spans': ('Exact source spans', '원문 위치까지 확인'),
     'Reconstruction': ('Reconstruction', '재구성'),
     'BabelDOC + layout fixes': ('BabelDOC · Office in place', 'BabelDOC · Office 원본 유지'),
@@ -70,13 +68,13 @@ TEXT = {
     'Fonts': ('Fonts', '글꼴'),
     'Output checks': ('Output checks', '결과 검증'),
     'Page audit': ('Numbers · Privacy re-read', '숫자 · 개인정보 재확인'),
-    'PII only': ('PII only', '비식별'),
+    'PII only': ('PII only', '제거만'),
     'OUTPUT': ('OUTPUT', '출력'),
     'Transformed PDF': ('Transformed file', '변환된 파일'),
     'Preview · Download': ('Same format · Download', '같은 형식 · 다운로드'),
     'Result PDF': ('Result', '결과 파일'),
     'ALWAYS-WARM GPU SERVICES': ('ALWAYS-WARM GPU SERVICES', '상시 대기 GPU 서비스'),
-    'vLLM · PII + 2nd model': ('vLLM · PII + 2nd model', 'vLLM · 비식별 + 2차 모델'),
+    'vLLM · PII + 2nd model': ('vLLM · PII + 2nd model', 'vLLM · 개인정보 + 2차 모델'),
     'Docling tables': ('Docling tables', 'Docling 표 인식'),
     'Shared service': ('Shared service', '공유 서비스'),
     'Layout model': ('Layout model', '레이아웃 모델'),
@@ -93,25 +91,6 @@ TEXT = {
     'Compare · Annotate': ('Compare · Annotate', '비교 · 주석'),
 }
 
-# The final evaluation (output/final-evaluation-20261203/REPORT.md): label, value, note.
-RESULTS = {
-    'en': ('v1.0 RESULTS · 3 DEC 2026', [
-        ('Business documents', 'COMET 0.92', '420 files · 3 sets'),
-        ('Real text (WMT24++)', 'COMET 0.82', '19,200 segments'),
-        ('Scanned pages', '0.7% errors', '33 scans · 11 languages'),
-        ('Personal data', '99.9% found', '3,102 values'),
-        ('10 users at once', 'All correct', 'Website 10 ms'),
-    ]),
-    'ko': ('v1.0 평가 결과 · 2026.12.03', [
-        ('업무 문서 번역', 'COMET 0.92', '420개 파일 · 3개 세트'),
-        ('실제 텍스트 번역', 'COMET 0.82', 'WMT24++ · 19,200개 문장'),
-        ('스캔 문서 OCR', '문자 오류 0.7%', '33장 · 11개 언어'),
-        ('개인정보 탐지', '99.9%', '3,102개 값'),
-        ('동시 사용자 10명', '모두 정상', '웹 응답 10 ms'),
-    ]),
-}
-
-
 def replace_once(svg, old, new):
     assert svg.count(old) == 1, (old, svg.count(old))
     return svg.replace(old, new)
@@ -120,17 +99,21 @@ def replace_once(svg, old, new):
 def build(lang):
     svg = BASE
     i = 0 if lang == 'en' else 1
+    # No "delivered" badge: the release is the Docker container itself (its box below).
+    for badge in ('<rect x="862" y="106" width="250" height="50" rx="25" fill="#FFFFFF" stroke="#2F8FCB" stroke-width="1.4" stroke-dasharray="5 4"/>',
+                  '<use href="#i-box" x="880" y="117" width="28" height="28" class="ic"/>',
+                  '<text x="918" y="127" class="lab" font-size="11">NEXT</text><text x="918" y="145" class="s" font-weight="600" fill="#0B2A4A">Docker image · GHCR</text>'):
+        svg = replace_once(svg, badge, '')
+    # The server box is the Docker container: a container (box) icon instead of the chip.
+    svg = replace_once(svg, '<use href="#i-chip" x="82" y="242" width="28" height="28" class="icw"/>', '<use href="#i-box" x="82" y="242" width="28" height="28" class="icw"/>')
     for old, pair in TEXT.items():
         token = f'>{old}<'
         assert token in svg, old
         svg = svg.replace(token, f'>{pair[i]}<')
     if lang == 'ko':
         svg = replace_once(svg, 'font-family="Segoe UI, Arial, sans-serif"', 'font-family="Malgun Gothic, Segoe UI, Arial, sans-serif"')
-    # A taller page for the results strip.
-    svg = replace_once(svg, 'width="1600" height="900" viewBox="0 0 1600 900"', 'width="1600" height="968" viewBox="0 0 1600 968"')
-    svg = replace_once(svg, '<rect width="1600" height="900" fill="#F7FBFE"/>', '<rect width="1600" height="968" fill="#F7FBFE"/>')
     # Release label instead of the prototype label.
-    svg = replace_once(svg, '>PROTOTYPE V2<', '>RELEASE V1.0<')
+    svg = replace_once(svg, '>PROTOTYPE V2<', '>RELEASE V1.0.2<')
     svg = replace_once(svg, '>21 NOV 2026<', '>3 DEC 2026<' if lang == 'en' else '>2026.12.03<')
     # "No outside service": the AI model, cloud and database icons, crossed out.
     no_outside = 'NO OUTSIDE SERVICE' if lang == 'en' else '외부 전송 없음'
@@ -141,9 +124,6 @@ def build(lang):
                        f'<text x="1188" y="136" font-size="13" font-weight="700" fill="#9A5A5A" letter-spacing=".4">{no_outside}</text>')
     svg = replace_once(svg, '<use href="#i-cloud" x="1290" y="104"', '<use href="#i-chip" x="1290" y="104"')
     svg = replace_once(svg, '<use href="#i-key" x="1375" y="104"', '<use href="#i-cloud" x="1375" y="104"')
-    # Delivered, not "next": a solid border.
-    svg = replace_once(svg, '<rect x="862" y="106" width="250" height="50" rx="25" fill="#FFFFFF" stroke="#2F8FCB" stroke-width="1.4" stroke-dasharray="5 4"/>',
-                       '<rect x="862" y="106" width="250" height="50" rx="25" fill="#E3F6EC" stroke="#0E8F5E" stroke-width="1.6"/>')
     # The GPU label is longer: its icon moves left.
     svg = replace_once(svg, '<use href="#i-chip" x="1424" y="194"', '<use href="#i-chip" x="1300" y="194"' if lang == 'en' else '<use href="#i-chip" x="1328" y="194"')
     # The three formats in a smaller size, to fit the input box.
@@ -151,17 +131,6 @@ def build(lang):
     # A wider "up to 20 files" badge.
     svg = replace_once(svg, '<rect x="88" y="576" width="84" height="19" rx="9.5" fill="#E3F6EC"/>',
                        '<rect x="74" y="576" width="112" height="19" rx="9.5" fill="#E3F6EC"/>')
-    # Results strip.
-    title, items = RESULTS[lang]
-    strip = [f'<text x="60" y="902" class="lab">{title}</text>']
-    width, gap, x = 288, 11, 60
-    for label, value, note in items:
-        strip.append(f'<rect x="{x}" y="910" width="{width}" height="48" rx="10" fill="#FFFFFF" stroke="#0E8F5E" stroke-width="1.4"/>'
-                     f'<text x="{x + 14}" y="929" class="xs" font-weight="700" fill="#0B2A4A">{label}</text>'
-                     f'<text x="{x + 14}" y="948" class="xs">{note}</text>'
-                     f'<text x="{x + width - 14}" y="942" text-anchor="end" font-size="19" font-weight="800" fill="#0E8F5E">{value}</text>')
-        x += width + gap
-    svg = svg.replace('</svg>', '\n<!-- final evaluation results -->\n' + '\n'.join(strip) + '\n</svg>')
     out = HERE / f'architecture-v1.0-{lang}.svg'
     out.write_text(svg, encoding='utf-8')
     print('wrote', out)
