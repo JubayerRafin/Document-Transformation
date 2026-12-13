@@ -66,7 +66,7 @@ and reviewed by Jubayer.
 | Layout | the same documents | pictures stay in place; graphics keep their look (SSIM 0.90 PDF, 0.96 Word/PowerPoint) |
 | Scanned pages (OCR) | 33 scanned invoices, 11 languages | 0.68–0.74% character error rate; 99.1–99.4% of the values (amounts, dates, codes) read correctly |
 | Personal data | 186 PDF and Word/PowerPoint documents, 12 runs, 3,102 values with answer keys | 99.9% found (3 missed); 2 values left readable in all; nothing found was left readable |
-| Speed (L40S GPU) | | translation about 8 s per page for short documents (4.9 s per page for a 250-page PDF); PII only about 3 s per page |
+| Speed (L40S GPU) | | translation 10.5 s per page on average over the 300 PDFs of the final evaluation (4.9 s per page for a 250-page PDF); PII only about 3 s per page |
 
 The evaluation found and fixed three problems: Bengali numbers that made correct translations be
 refused (Bengali text into English: 96% of paragraphs untranslated before, 8% after, on fresh text),

@@ -47,8 +47,9 @@ masked output as a draft that a person checks before it is shared.
 
 - **Review needed.** Every result is a draft with warnings and a review list, not an approved
   translation.
-- **Speed.** On an L40S, about 8 s per page for short documents and 4.9 s per page for a 250-page
-  PDF (translation, November 2026). Two jobs run at a time; the rest wait in the queue.
+- **Speed.** On an L40S, 10.5 s per page on average over the 300 PDFs of the final evaluation
+  (mostly one- and two-page documents) and 4.9 s per page for a 250-page PDF (translation,
+  November 2026). Two jobs run at a time; the rest wait in the queue.
 - **OCR languages.** Scanned pages are read in all eleven languages; Bengali and Hindi lines are
   confirmed by a second recognition model. Sideways scanned pages are not turned upright yet
   (that needs PaddleOCR's page-orientation model, which is not installed).
