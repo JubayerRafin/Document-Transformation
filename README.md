@@ -1,5 +1,22 @@
 # TransformX
 
+[![Tests](https://github.com/JubayerRafin/Document-Transformation/actions/workflows/tests.yml/badge.svg)](https://github.com/JubayerRafin/Document-Transformation/actions/workflows/tests.yml)
+[![Docker image](https://github.com/JubayerRafin/Document-Transformation/actions/workflows/docker.yml/badge.svg)](https://github.com/JubayerRafin/Document-Transformation/actions/workflows/docker.yml)
+![MIT license](https://img.shields.io/badge/license-MIT-green)
+
+**Translate PDF, Word and PowerPoint documents into 11 languages and redact personal data, while
+keeping the original layout. Everything runs on one self-hosted GPU server.**
+
+| | |
+|---|---|
+| **Translation quality** | MetricX-24 2.09, COMET-22 0.920 (TranslateGemma 12B, 1,997 held-out paragraphs, 20 language pairs) |
+| **Speed** | 50-page printer manual into Korean in 313 s (6.3 s/page) on one L40S |
+| **Formats** | PDF, Word (.docx, .doc), PowerPoint (.pptx, .ppt), scanned pages through OCR |
+| **Engineering** | 1,100+ Python unit tests plus website tests in GitHub Actions, Docker image, no GPU needed for tests |
+
+<!-- Demo: add a short GIF of an upload and its translated result, e.g. docs/images/demo.gif:
+![TransformX demo](docs/images/demo.gif) -->
+
 TransformX translates PDF, Word (.docx, .doc) and PowerPoint (.pptx, .ppt) documents and redacts personal
 information (PII) while keeping the original layout. Users upload documents on the website (up to
 20 at once, each its own job with the same settings); a private GPU server processes them and
@@ -246,6 +263,14 @@ To test many documents on a GPU server (generated corpus, output checker, summar
   secure redaction. Treat masked output as needing human review before it is shared.
 - Model servers on other machines are used only when listed explicitly; keys come from the
   environment and are never written to job files. See [security notes](docs/SECURITY_AND_LIMITATIONS.md).
+
+## Team
+
+Built by a student team at Woosong University with mentoring from HP Printing Korea.
+<!-- Confirm this line, then list the members and roles you want public. -->
+
+<!-- My role: describe your part in one or two sentences, e.g. engine architecture, translation and
+reconstruction pipeline, evaluation. -->
 
 ## License
 
